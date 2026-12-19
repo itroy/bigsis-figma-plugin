@@ -1,0 +1,133 @@
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { DEFAULT_SETTINGS } from "../../src/generator";
+import { createController } from "../../src/plugin/controller";
+import type { ToPanel, ToPlugin } from "../../src/plugin/messages";
+import { countChanges, createSession } from "../../src/ui/session";
+import { FakeVariables } from "../support/fake-variables";
+
+beforeEach(() => void vi.useFakeTimers());
+afterEach(() => void vi.useRealTimers());
+
+/** The real session and controller, joined as Figma joins them. */
+async function open(variables = new FakeVariables()) {
+  const sent: ToPlugin[] = [];
+  const data = new Map<string, string>();
+  const controller = createController({
+    variables,
+    root: {
+      getSharedPluginData: (_: string, key: string) => data.get(key) ?? "",
+      setSharedPluginData: (_: string, key: string, value: string) => void data.set(key, value),
+    },
+    post: (message) => session.receive(structuredClone(message)),
+    commitUndo: () => {},
+  });
+  const session = createSession(
+    (message) => {
+      sent.push(message);
+      void controller.receive(structuredClone(message));
+    },
+    () => {},
+  );
+  const settle = () => vi.advanceTimersByTimeAsync(1000);
+  session.start();
+  await settle();
+  return { session, sent, settle, variables };
+}
+const previews = (sent: ToPlugin[]) => sent.filter((message) => message.type === "preview");
+
+test("opens with the settings and a preview of everything", async () => {
+  const { session, variables } = await open();
+  const { settings, plan, busy } = session.state;
+  expect(settings).toEqual(DEFAULT_SETTINGS);
+  expect(busy).toBeUndefined();
+  expect(countChanges(plan!).created).toBeGreaterThan(400);
+  expect(session.canApply()).toBe(true);
+  expect(variables.writes).toBe(0);
+});
+
+test("quick edits make one preview, and Apply waits for it", async () => {
+  const { session, sent, settle } = await open();
+  const before = previews(sent).length;
+  session.edit({ brandColour: "#111111" });
+  session.edit({ brandColour: "#222222" });
+  session.edit({ brandColour: "#4A63F0" });
+  expect(session.canApply()).toBe(false);
+  await settle();
+  expect(previews(sent).length).toBe(before + 1);
+  expect(previews(sent).at(-1)).toMatchObject({ settings: { brandColour: "#4A63F0" } });
+  expect(session.canApply()).toBe(true);
+});
+
+test("an old preview is ignored", async () => {
+  const { session } = await open();
+  const old: ToPanel = { type: "preview", id: 1, plan: session.state.plan! };
+  session.edit({ baseline: 18 });
+  session.receive(old);
+  expect(session.canApply()).toBe(false);
+  expect(session.state.busy).toBe("previewing");
+});
+
+test("bad input blocks Apply, keeps the last good output and asks for no preview", async () => {
+  const { session, sent, settle } = await open();
+  const { output } = session.state;
+  const before = sent.length;
+  session.edit({ brandColour: "#4A6" });
+  await settle();
+  expect(session.state.error?.setting).toBe("brandColour");
+  expect(session.state.output).toBe(output);
+  expect(session.state.busy).toBeUndefined();
+  expect(session.canApply()).toBe(false);
+  expect(sent.length).toBe(before);
+
+  session.edit({ brandColour: "#4A63F0" });
+  await settle();
+  expect(session.state.error).toBeUndefined();
+  expect(session.canApply()).toBe(true);
+});
+
+test("a width that is too narrow gives the smallest that works", async () => {
+  const { session } = await open();
+  session.edit({ viewports: { ...DEFAULT_SETTINGS.viewports, Mobile: 50 } });
+  expect(session.state.error).toMatchObject({ setting: "viewports.Mobile", minimum: 84 });
+});
+
+test("applying empties the plan; changing a setting fills it again", async () => {
+  const { session, settle, variables } = await open();
+  session.apply();
+  expect(session.state.busy).toBe("applying");
+  expect(session.canApply()).toBe(false);
+  await settle();
+  expect(session.state.busy).toBeUndefined();
+  expect(session.state.result).toEqual({ skippedModes: [], failures: [] });
+  expect(countChanges(session.state.plan!)).toEqual({ changed: 0, created: 0, unused: 0 });
+  expect(session.canApply()).toBe(false);
+  expect(variables.value("Primitives", "space/6", "Value")).toBe(24);
+
+  session.edit({ brandColour: "#4A63F0" });
+  expect(session.state.result).toBeUndefined();
+  await settle();
+  expect(countChanges(session.state.plan!)).toEqual({ changed: 11, created: 0, unused: 0 });
+});
+
+test("if the file changed before Apply, the panel says so and waits for another press", async () => {
+  const { session, settle, variables } = await open();
+  variables.createVariableCollection("Primitives");
+  variables.writes = 0;
+  session.apply();
+  await settle();
+  expect(session.state.fileChanged).toBe(true);
+  expect(variables.writes).toBe(0);
+  expect(session.canApply()).toBe(true);
+});
+
+test("an error from the plugin is kept, and the next edit recovers", async () => {
+  const { session, settle } = await open();
+  session.edit({ baseline: 30 });
+  session.receive({ type: "error", message: "file is busy" });
+  expect(session.state).toMatchObject({ failure: "file is busy", busy: undefined });
+  expect(session.canApply()).toBe(false);
+  session.edit({ baseline: 36 });
+  await settle();
+  expect(session.state.failure).toBeUndefined();
+  expect(session.canApply()).toBe(true);
+});
