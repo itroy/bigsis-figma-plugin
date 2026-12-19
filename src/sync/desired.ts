@@ -121,3 +121,55 @@ export function desiredCollections(tokens: TokenSet): DesiredCollection[] {
     }),
   }));
 }
+
+export type FontRole = "display" | "body" | "mono";
+
+export type DesiredTextStyle = {
+  name: string;
+  role: FontRole;
+  description?: string;
+  textCase: "ORIGINAL" | "UPPER";
+  family: string;
+  weight: string;
+  fontSize: number;
+  /** In pixels. */
+  lineHeight: number;
+  /** In percent. */
+  letterSpacing: number;
+  /** The variable each field binds to, by variable key. */
+  bindings: { family: string; weight: string; fontSize: string; lineHeight: string };
+};
+
+export function desiredTextStyles({ primitives, textStyles }: TokenSet): DesiredTextStyle[] {
+  return textStyles.map((style) => {
+    const read = (alias: string): { path: string; value: string } => {
+      const path = /^\{([^{}]+)\}$/.exec(alias)?.[1] ?? "";
+      const token = primitives.get(path);
+      if (!token) throw new Error(`${style.path}: ${alias} does not exist`);
+      return { path, value: String(token.$value) };
+    };
+    const number = (alias: string): number => {
+      const value = parseFloat(read(alias).value);
+      if (Number.isNaN(value)) throw new Error(`${style.path}: ${alias} is not a number`);
+      return value;
+    };
+    const key = (alias: string) => variableKey("Primitives", variableName(read(alias).path));
+    return {
+      name: style.name,
+      role: read(style.fontFamily).path.split(".").at(-1) as FontRole,
+      ...(style.description && { description: style.description }),
+      textCase: style.textCase,
+      family: read(style.fontFamily).value,
+      weight: read(style.fontWeight).value,
+      fontSize: number(style.fontSize),
+      lineHeight: number(style.lineHeight),
+      letterSpacing: number(style.letterSpacing),
+      bindings: {
+        family: key(style.fontFamily),
+        weight: key(style.fontWeight),
+        fontSize: key(style.fontSize),
+        lineHeight: key(style.lineHeight),
+      },
+    };
+  });
+}

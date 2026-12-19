@@ -1,0 +1,170 @@
+import { expect, test } from "vitest";
+import { DEFAULT_SETTINGS, generate, type Settings } from "../../src/generator";
+import { applyFile, needsApply, planFile } from "../../src/sync/file";
+import { FakeText } from "../support/fake-text";
+import { FakeVariables } from "../support/fake-variables";
+
+function newFile(options?: ConstructorParameters<typeof FakeVariables>[0]) {
+  const variables = new FakeVariables(options);
+  const text = new FakeText(variables);
+  const tokens = (change: Partial<Settings>) => generate({ ...DEFAULT_SETTINGS, ...change });
+  return {
+    variables,
+    text,
+    plan: (change: Partial<Settings> = {}) => planFile({ variables, text }, tokens(change), text.fonts),
+    apply: (change: Partial<Settings> = {}) => applyFile({ variables, text }, tokens(change), text.fonts),
+  };
+}
+const withDisplay = (display: string) => ({ fonts: { ...DEFAULT_SETTINGS.fonts, display } });
+const boundTo = (variables: FakeVariables, style: TextStyle) =>
+  Object.fromEntries(
+    Object.entries(style.boundVariables ?? {}).map(([field, alias]) => [
+      field,
+      variables.variables.find(({ id }) => id === alias.id)?.name,
+    ]),
+  );
+
+test("a new file gets every text style, with the seed's values", async () => {
+  const { text, plan, apply } = newFile();
+  const before = (await plan()).textStyles;
+  expect(before.created).toHaveLength(12);
+  expect([before.changed, before.missing, text.writes]).toEqual([[], [], 0]);
+
+  expect((await apply()).failures).toEqual([]);
+  expect(text.styles.map(({ name }) => name)).toEqual(before.created);
+  expect(text.find("Display")).toMatchObject({
+    fontName: { family: "Inter", style: "Bold" },
+    letterSpacing: { unit: "PERCENT", value: -2 },
+    textCase: "ORIGINAL",
+    description: "Hero and marketing headlines only. One per screen.",
+  });
+  expect(text.find("Overline").textCase).toBe("UPPER");
+  expect(text.find("Code").fontName.family).toBe("JetBrains Mono");
+});
+
+test("family, weight, size and line height are bound to the variables", async () => {
+  const { variables, text, apply } = newFile();
+  await apply();
+  expect(boundTo(variables, text.find("Display"))).toEqual({
+    fontFamily: "font/family/display",
+    fontStyle: "font/weight/bold",
+    fontSize: "font/size/6xl",
+    lineHeight: "font/lineHeight/6xl",
+  });
+});
+
+test("applying the same settings again writes nothing", async () => {
+  const { variables, text, plan, apply } = newFile();
+  await apply();
+  variables.writes = text.writes = 0;
+  const again = await plan();
+  expect(again.textStyles).toEqual({ created: [], changed: [], missing: [], unchanged: 12 });
+  expect(needsApply(again)).toBe(false);
+  await apply();
+  expect([variables.writes, text.writes]).toEqual([0, 0]);
+});
+
+test("variable changes flow into the styles without touching them", async () => {
+  const { text, plan, apply } = newFile();
+  await apply();
+  const ids = text.styles.map(({ id }) => id);
+  text.writes = 0;
+  const change = { ...withDisplay("Roboto"), baseline: 48 as const };
+  expect((await plan(change)).textStyles).toMatchObject({ changed: [], unchanged: 12 });
+  expect((await apply(change)).failures).toEqual([]);
+  expect(text.writes).toBe(0);
+  expect(text.styles.map(({ id }) => id)).toEqual(ids);
+  expect(text.find("Display").fontName).toEqual({ family: "Roboto", style: "Bold" });
+  expect(text.find("Body/MD")).toMatchObject({ fontSize: 32, lineHeight: { unit: "PIXELS", value: 48 } });
+});
+
+test("a missing weight leaves that style as it looks, and blocks nothing else", async () => {
+  const { variables, text, plan, apply } = newFile();
+  await apply();
+  const change = withDisplay("Regular Only");
+  const { missing } = (await plan(change)).textStyles;
+  expect(missing).toContainEqual({
+    name: "Display",
+    role: "display",
+    family: "Regular Only",
+    weight: "Bold",
+  });
+  expect(missing.every(({ role }) => role === "display")).toBe(true);
+
+  expect((await apply(change)).failures).toEqual([]);
+  expect(variables.value("Primitives", "font/family/display", "Value")).toBe("Regular Only");
+  expect(text.find("Display").fontName).toEqual({ family: "Inter", style: "Bold" });
+  expect(text.find("Body/MD").fontName.family).toBe("Inter");
+  expect(needsApply(await plan(change))).toBe(false);
+
+  await apply(withDisplay("Roboto"));
+  expect(text.find("Display").fontName).toEqual({ family: "Roboto", style: "Bold" });
+  expect(boundTo(variables, text.find("Display")).fontFamily).toBe("font/family/display");
+});
+
+test("a style that was never created isn't created with the wrong weight", async () => {
+  const { text, apply, plan } = newFile();
+  await apply(withDisplay("Regular Only"));
+  const names = text.styles.map(({ name }) => name);
+  expect(names).not.toContain("Display");
+  expect(names).toContain("Body/MD");
+  expect((await plan(withDisplay("Roboto"))).textStyles.created).toContain("Display");
+});
+
+test("a font that isn't on this computer keeps its bindings", async () => {
+  const { variables, text, plan, apply } = newFile();
+  await apply(withDisplay("Roboto"));
+  text.fonts.splice(0, Infinity, ...text.fonts.filter(({ family }) => family !== "Roboto"));
+  const change = { ...withDisplay("Roboto"), brandColour: "#4A63F0" };
+  expect((await plan(change)).textStyles.missing.map(({ name }) => name)).toContain("Display");
+  expect((await apply(change)).failures).toEqual([]);
+  expect(variables.value("Primitives", "color/brand/primary/500", "Value")).toBeDefined();
+  expect(boundTo(variables, text.find("Display")).fontFamily).toBe("font/family/display");
+});
+
+test("a designer's style with our name is updated in place, and only what differs is listed", async () => {
+  const { variables, text, plan, apply } = newFile();
+  await apply();
+  const body = text.find("Body/MD");
+  await text.loadFontAsync(body.fontName);
+  body.setBoundVariable("fontSize", null);
+  body.fontSize = 99;
+  body.letterSpacing = { unit: "PIXELS", value: 0 };
+  expect((await plan()).textStyles.changed).toEqual([
+    { name: "Body/MD", fields: ["fontSize", "letterSpacing"] },
+  ]);
+  await apply();
+  expect(text.find("Body/MD")).toBe(body);
+  expect(body).toMatchObject({ fontSize: 16, letterSpacing: { unit: "PERCENT", value: 0 } });
+  expect(boundTo(variables, body).fontSize).toBe("font/size/md");
+  expect(text.styles).toHaveLength(12);
+});
+
+test("other text styles are never touched", async () => {
+  const { text, plan, apply } = newFile();
+  const own = text.createTextStyle();
+  own.name = "My/Own";
+  await apply();
+  expect(own).toMatchObject({ name: "My/Own", fontSize: 12, boundVariables: {} });
+  expect((await plan()).textStyles.unchanged).toBe(12);
+});
+
+test("a style that can't be written is reported and the others still are", async () => {
+  const { text, apply } = newFile();
+  text.refuse = ["Body/MD"];
+  const { failures } = await apply();
+  expect(failures).toEqual([
+    { collection: "Text styles", name: "Body/MD", message: "in set: refused" },
+  ]);
+  expect(text.find("Code").fontName.family).toBe("JetBrains Mono");
+});
+
+test("a style still gets its value when its variable can't be used", async () => {
+  const { variables, text, plan, apply } = newFile();
+  const primitives = variables.createVariableCollection("Primitives");
+  variables.createVariable("font/size/md", primitives, "STRING");
+  expect((await apply()).failures).toEqual([]);
+  expect(text.find("Body/MD").fontSize).toBe(16);
+  expect(boundTo(variables, text.find("Body/MD")).fontSize).toBeUndefined();
+  expect(needsApply(await plan())).toBe(false);
+});
