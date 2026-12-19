@@ -34,6 +34,8 @@ anything I've designed.
 - Customising highlights.
 - Type sizes that change per breakpoint.
 - The 5px baseline option.
+- Shadows. The seed's elevation tokens stay in the generator's output, but the
+  plugin doesn't create anything in Figma for them.
 
 ## Anti-goals
 

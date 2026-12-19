@@ -577,5 +577,5 @@ Use superpowers:finishing-a-development-branch.
 
 ## For later steps
 
-- **Step 2 (sync):** `grid.margin` can be an alias in one mode and a number in another. `boxShadow` and `other` tokens aren't variables and must be skipped. The spec has no plan for elevation as effect styles.
+- **Step 2 (sync):** `grid.margin` can be an alias in one mode and a number in another. `boxShadow` and `other` tokens aren't variables and must be skipped. Shadows are out of version 1 (Troy, 2026-12-19).
 - **Step 4 (text styles):** letter spacing values are percentages (`"-2%"`), which the old generator said Figma variables couldn't hold. `font.spaceAfter.*` scales but belongs to no text style, as the spec's list of bound properties leaves it out.
