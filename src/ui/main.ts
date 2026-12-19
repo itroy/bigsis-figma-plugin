@@ -1,3 +1,3 @@
 const heading = document.createElement("h1");
-heading.textContent = "TODO-TROY";
+heading.textContent = "BIGSIS Design System";
 document.body.append(heading);

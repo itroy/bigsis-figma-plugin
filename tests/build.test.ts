@@ -25,7 +25,7 @@ test("code.js opens the panel with the built HTML", () => {
   expect(showUI).toHaveBeenCalledWith("<panel>", { width: 360, height: 640 });
 });
 
-test("ui.html shows one TODO-TROY heading and nothing else", () => {
+test("ui.html shows the panel heading and nothing else", () => {
   const body = /<body>([\s\S]*)<\/body>/.exec(html)?.[1] ?? "";
   const script = /^\s*<script>([\s\S]*)<\/script>\s*$/.exec(body)?.[1];
   expect(script, "the body holds only the panel script").toBeDefined();
@@ -36,7 +36,7 @@ test("ui.html shows one TODO-TROY heading and nothing else", () => {
     body: { append: (...nodes: unknown[]) => appended.push(...nodes) },
   };
   vm.runInNewContext(script!, { document });
-  expect(appended).toEqual([{ tag: "h1", textContent: "TODO-TROY" }]);
+  expect(appended).toEqual([{ tag: "h1", textContent: "BIGSIS Design System" }]);
 });
 
 test("ui.html loads nothing external", () => {
