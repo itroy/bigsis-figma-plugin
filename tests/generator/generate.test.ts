@@ -64,6 +64,34 @@ test.each(BASELINES)("every alias resolves at baseline %i", (baseline) => {
   }
 });
 
+// Every expected number here is worked out by hand from spec sections 4 and 6.
+test("the baseline and all four viewports reach the output", () => {
+  const viewports = { Mobile: 393, Tablet: 800, Desktop: 1280, Wide: 2560 };
+  const set = generate({ ...DEFAULT_SETTINGS, baseline: 18, viewports });
+  expect(set.primitives.get("space.6")?.$value).toBe(18);
+  expect(set.primitives.get("font.size.md")?.$value).toBe(12);
+
+  const expected = {
+    Mobile: { column: 83, margin: 12.5 },
+    Tablet: { column: 78, margin: 25 },
+    Desktop: { column: 78, margin: 73 },
+    Wide: { column: 184, margin: 77 },
+  };
+  for (const mode of GRID_MODES) {
+    expect(set.layouts[mode], mode).toMatchObject({ viewport: viewports[mode], ...expected[mode] });
+    expect(set.grid[mode].get("grid.viewport")?.$value, mode).toBe(viewports[mode]);
+    expect(set.grid[mode].get("grid.margin")?.$value, mode).toBe(expected[mode].margin);
+    expect(set.grid[mode].get("grid.span.1")?.$value, mode).toBe(expected[mode].column);
+  }
+});
+
+test.each([
+  ["Mobile", [83, 182, 281, 380, 380, 380, 380, 380, 380, 380, 380, 380]],
+  ["Desktop", [82, 188, 294, 400, 506, 612, 718, 824, 930, 1036, 1142, 1248]],
+] as const)("%s span tokens hold the width of 1 to 12 columns", (mode, widths) => {
+  expect(widths.map((_, i) => defaults.grid[mode].get(`grid.span.${i + 1}`)?.$value)).toEqual(widths);
+});
+
 test("a viewport reaches its own mode only", () => {
   const viewports = { ...DEFAULT_SETTINGS.viewports, Mobile: 393 };
   const set = generate({ ...DEFAULT_SETTINGS, viewports });
