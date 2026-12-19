@@ -5,6 +5,8 @@ type Options = {
   modeLimit?: number;
   /** Collections that can't be created. */
   refuseCollections?: string[];
+  /** Tells two files' IDs apart. */
+  idPrefix?: string;
   /** Names that throw when written, to stand in for an unexpected refusal. */
   refuse?: string[];
 };
@@ -37,7 +39,7 @@ export class FakeVariables implements VariablesPort {
   }
 
   private id(kind: string): string {
-    return `${kind}:${this.nextId++}`;
+    return `${this.options.idPrefix ?? ""}${kind}:${this.nextId++}`;
   }
 
   getLocalVariableCollectionsAsync = async () => [...this.collections];
@@ -114,6 +116,14 @@ export class FakeVariables implements VariablesPort {
       set description(next: string) {
         write();
         description = next;
+      },
+      resolveForConsumer: () => {
+        let value = Object.values(valuesByMode)[0];
+        while (value !== undefined && isAlias(value)) {
+          const { id } = value;
+          value = Object.values(this.variables.find((v) => v.id === id)!.valuesByMode)[0];
+        }
+        return { value, resolvedType };
       },
       setValueForMode: (modeId: string, value: VariableValue) => {
         if (!collection.modes.some((mode) => mode.modeId === modeId)) {
