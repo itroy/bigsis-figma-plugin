@@ -64,8 +64,17 @@ Changes applied while seeding:
 
 - `color.brand.hero` is renamed `color.brand.primary`, and semantic references
   follow.
-- Slots `complementary`, `muted`, `flipped` and `zany` are added with clearly
-  marked placeholder values (`TODO-TROY`) until Troy supplies the hex values.
+- The `primary` ramp is rebuilt from Troy's brand colour, and slots
+  `complementary`, `muted`, `flipped` and `zany` are added. Each ramp is
+  `buildRamp`'s output for one chosen colour (decided 2026-12-19):
+
+  | Slot | Colour | Step it sits at |
+  |---|---|---|
+  | `primary` | `#9D48C3` | 500 |
+  | `complementary` | `#E8C22E` | 200 |
+  | `muted` | `#846A92` | 500 |
+  | `flipped` | `#62B73C` | 400 |
+  | `zany` | `#C2E32A` | 200 |
 - Font family defaults become Inter (display), Inter (body) and JetBrains Mono
   (mono).
 
@@ -76,7 +85,7 @@ Figma Plugin API patterns, but nothing is copied from it without review.
 
 | Setting | Choices | Default |
 |---|---|---|
-| Brand colour (`primary` slot) | Hex value | The seeded `primary` ramp's anchor colour |
+| Brand colour (`primary` slot) | Hex value | `#9D48C3` (the seeded `primary` ramp's anchor, step 500) |
 | Baseline unit | 12, 18, 24, 30, 36, 48 | 24 |
 | Display font | Any font available in Figma | Inter |
 | Body font | Any font available in Figma | Inter |
@@ -230,8 +239,6 @@ Settings saved inside the Figma file (plugin data on the document)
 
 ## Open items for Troy
 
-- Default hex values for the `complementary`, `muted`, `flipped` and `zany`
-  slots.
 - Approve the preset list and widths once they've been checked.
 - All user-facing copy (panel labels, messages, README). Builders use
   `TODO-TROY` placeholders.

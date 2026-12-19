@@ -57,276 +57,232 @@
     "brand": {
       "primary": {
         "50": {
-          "$value": "#EFF3FF",
+          "$value": "#F7F1FB",
           "$type": "color"
         },
         "100": {
-          "$value": "#DDE5FF",
+          "$value": "#EEE0F6",
           "$type": "color"
         },
         "200": {
-          "$value": "#BECCFF",
+          "$value": "#DEC2ED",
           "$type": "color"
         },
         "300": {
-          "$value": "#96ABFF",
+          "$value": "#CA9BE3",
           "$type": "color"
         },
         "400": {
-          "$value": "#6C86FB",
+          "$value": "#B470D5",
           "$type": "color"
         },
         "500": {
-          "$value": "#4A63F0",
+          "$value": "#9D48C3",
           "$type": "color"
         },
         "600": {
-          "$value": "#3949D6",
+          "$value": "#862EAB",
           "$type": "color"
         },
         "700": {
-          "$value": "#2E39AC",
+          "$value": "#6B2489",
           "$type": "color"
         },
         "800": {
-          "$value": "#283187",
+          "$value": "#56226C",
           "$type": "color"
         },
         "900": {
-          "$value": "#252C6B",
+          "$value": "#462157",
           "$type": "color"
         },
         "950": {
-          "$value": "#171B40",
+          "$value": "#2A1534",
           "$type": "color"
         }
       },
       "complementary": {
         "50": {
-          "$value": "#FF00FF",
-          "$type": "color",
-          "$description": "TODO-TROY"
+          "$value": "#FBF4DA",
+          "$type": "color"
         },
         "100": {
-          "$value": "#FF00FF",
-          "$type": "color",
-          "$description": "TODO-TROY"
+          "$value": "#F8E6AA",
+          "$type": "color"
         },
         "200": {
-          "$value": "#FF00FF",
-          "$type": "color",
-          "$description": "TODO-TROY"
+          "$value": "#E8C22E",
+          "$type": "color"
         },
         "300": {
-          "$value": "#FF00FF",
-          "$type": "color",
-          "$description": "TODO-TROY"
+          "$value": "#D2AD00",
+          "$type": "color"
         },
         "400": {
-          "$value": "#FF00FF",
-          "$type": "color",
-          "$description": "TODO-TROY"
+          "$value": "#AD8E00",
+          "$type": "color"
         },
         "500": {
-          "$value": "#FF00FF",
-          "$type": "color",
-          "$description": "TODO-TROY"
+          "$value": "#8D7300",
+          "$type": "color"
         },
         "600": {
-          "$value": "#FF00FF",
-          "$type": "color",
-          "$description": "TODO-TROY"
+          "$value": "#735E00",
+          "$type": "color"
         },
         "700": {
-          "$value": "#FF00FF",
-          "$type": "color",
-          "$description": "TODO-TROY"
+          "$value": "#5C4A00",
+          "$type": "color"
         },
         "800": {
-          "$value": "#FF00FF",
-          "$type": "color",
-          "$description": "TODO-TROY"
+          "$value": "#4B3D00",
+          "$type": "color"
         },
         "900": {
-          "$value": "#FF00FF",
-          "$type": "color",
-          "$description": "TODO-TROY"
+          "$value": "#403300",
+          "$type": "color"
         },
         "950": {
-          "$value": "#FF00FF",
-          "$type": "color",
-          "$description": "TODO-TROY"
+          "$value": "#271F00",
+          "$type": "color"
         }
       },
       "muted": {
         "50": {
-          "$value": "#FF00FF",
-          "$type": "color",
-          "$description": "TODO-TROY"
+          "$value": "#F5F3F6",
+          "$type": "color"
         },
         "100": {
-          "$value": "#FF00FF",
-          "$type": "color",
-          "$description": "TODO-TROY"
+          "$value": "#E9E4EC",
+          "$type": "color"
         },
         "200": {
-          "$value": "#FF00FF",
-          "$type": "color",
-          "$description": "TODO-TROY"
+          "$value": "#D4CAD9",
+          "$type": "color"
         },
         "300": {
-          "$value": "#FF00FF",
-          "$type": "color",
-          "$description": "TODO-TROY"
+          "$value": "#BAAAC3",
+          "$type": "color"
         },
         "400": {
-          "$value": "#FF00FF",
-          "$type": "color",
-          "$description": "TODO-TROY"
+          "$value": "#9E88AA",
+          "$type": "color"
         },
         "500": {
-          "$value": "#FF00FF",
-          "$type": "color",
-          "$description": "TODO-TROY"
+          "$value": "#846A92",
+          "$type": "color"
         },
         "600": {
-          "$value": "#FF00FF",
-          "$type": "color",
-          "$description": "TODO-TROY"
+          "$value": "#6E547B",
+          "$type": "color"
         },
         "700": {
-          "$value": "#FF00FF",
-          "$type": "color",
-          "$description": "TODO-TROY"
+          "$value": "#574362",
+          "$type": "color"
         },
         "800": {
-          "$value": "#FF00FF",
-          "$type": "color",
-          "$description": "TODO-TROY"
+          "$value": "#47374F",
+          "$type": "color"
         },
         "900": {
-          "$value": "#FF00FF",
-          "$type": "color",
-          "$description": "TODO-TROY"
+          "$value": "#3B2F41",
+          "$type": "color"
         },
         "950": {
-          "$value": "#FF00FF",
-          "$type": "color",
-          "$description": "TODO-TROY"
+          "$value": "#231C27",
+          "$type": "color"
         }
       },
       "flipped": {
         "50": {
-          "$value": "#FF00FF",
-          "$type": "color",
-          "$description": "TODO-TROY"
+          "$value": "#EFF6EC",
+          "$type": "color"
         },
         "100": {
-          "$value": "#FF00FF",
-          "$type": "color",
-          "$description": "TODO-TROY"
+          "$value": "#DBECD4",
+          "$type": "color"
         },
         "200": {
-          "$value": "#FF00FF",
-          "$type": "color",
-          "$description": "TODO-TROY"
+          "$value": "#B7DAAB",
+          "$type": "color"
         },
         "300": {
-          "$value": "#FF00FF",
-          "$type": "color",
-          "$description": "TODO-TROY"
+          "$value": "#89C373",
+          "$type": "color"
         },
         "400": {
-          "$value": "#FF00FF",
-          "$type": "color",
-          "$description": "TODO-TROY"
+          "$value": "#62B73C",
+          "$type": "color"
         },
         "500": {
-          "$value": "#FF00FF",
-          "$type": "color",
-          "$description": "TODO-TROY"
+          "$value": "#3A8B00",
+          "$type": "color"
         },
         "600": {
-          "$value": "#FF00FF",
-          "$type": "color",
-          "$description": "TODO-TROY"
+          "$value": "#2E7200",
+          "$type": "color"
         },
         "700": {
-          "$value": "#FF00FF",
-          "$type": "color",
-          "$description": "TODO-TROY"
+          "$value": "#235B00",
+          "$type": "color"
         },
         "800": {
-          "$value": "#FF00FF",
-          "$type": "color",
-          "$description": "TODO-TROY"
+          "$value": "#1B4B00",
+          "$type": "color"
         },
         "900": {
-          "$value": "#FF00FF",
-          "$type": "color",
-          "$description": "TODO-TROY"
+          "$value": "#163F00",
+          "$type": "color"
         },
         "950": {
-          "$value": "#FF00FF",
-          "$type": "color",
-          "$description": "TODO-TROY"
+          "$value": "#0C2702",
+          "$type": "color"
         }
       },
       "zany": {
         "50": {
-          "$value": "#FF00FF",
-          "$type": "color",
-          "$description": "TODO-TROY"
+          "$value": "#EFF9D8",
+          "$type": "color"
         },
         "100": {
-          "$value": "#FF00FF",
-          "$type": "color",
-          "$description": "TODO-TROY"
+          "$value": "#DDF0A6",
+          "$type": "color"
         },
         "200": {
-          "$value": "#FF00FF",
-          "$type": "color",
-          "$description": "TODO-TROY"
+          "$value": "#C2E32A",
+          "$type": "color"
         },
         "300": {
-          "$value": "#FF00FF",
-          "$type": "color",
-          "$description": "TODO-TROY"
+          "$value": "#A3C000",
+          "$type": "color"
         },
         "400": {
-          "$value": "#FF00FF",
-          "$type": "color",
-          "$description": "TODO-TROY"
+          "$value": "#869E00",
+          "$type": "color"
         },
         "500": {
-          "$value": "#FF00FF",
-          "$type": "color",
-          "$description": "TODO-TROY"
+          "$value": "#6C8000",
+          "$type": "color"
         },
         "600": {
-          "$value": "#FF00FF",
-          "$type": "color",
-          "$description": "TODO-TROY"
+          "$value": "#586900",
+          "$type": "color"
         },
         "700": {
-          "$value": "#FF00FF",
-          "$type": "color",
-          "$description": "TODO-TROY"
+          "$value": "#465300",
+          "$type": "color"
         },
         "800": {
-          "$value": "#FF00FF",
-          "$type": "color",
-          "$description": "TODO-TROY"
+          "$value": "#384400",
+          "$type": "color"
         },
         "900": {
-          "$value": "#FF00FF",
-          "$type": "color",
-          "$description": "TODO-TROY"
+          "$value": "#2F3900",
+          "$type": "color"
         },
         "950": {
-          "$value": "#FF00FF",
-          "$type": "color",
-          "$description": "TODO-TROY"
+          "$value": "#1C2300",
+          "$type": "color"
         }
       }
     },

@@ -12,8 +12,15 @@ import lightJson from "../seed/semantic/light.json";
 import { checkAliases, flattenTokens, type TokenMap } from "./support/tokens";
 
 const STEPS = ["50", "100", "200", "300", "400", "500", "600", "700", "800", "900", "950"];
-const SLOTS = ["primary", "complementary", "muted", "flipped", "zany"];
-const PLACEHOLDER = "#FF00FF";
+/** Each slot's chosen colour, and the step it sits at. */
+const BRAND = {
+  primary: ["#9D48C3", "500"],
+  complementary: ["#E8C22E", "200"],
+  muted: ["#846A92", "500"],
+  flipped: ["#62B73C", "400"],
+  zany: ["#C2E32A", "200"],
+} as const;
+const SLOTS = Object.keys(BRAND) as (keyof typeof BRAND)[];
 
 const core = flattenTokens(coreJson);
 const component = flattenTokens(componentJson);
@@ -27,6 +34,8 @@ const grid = {
 
 const merge = (...maps: TokenMap[]): TokenMap => new Map(maps.flatMap((map) => [...map]));
 const valueOf = (path: string) => core.get(path)?.$value;
+const rampOf = (slot: string) =>
+  Object.fromEntries(STEPS.map((step) => [step, String(valueOf(`color.brand.${slot}.${step}`))]));
 
 test.each(["light", "dark"] as const)("every alias resolves in %s", (mode) => {
   const pool = merge(core, semantic[mode], component);
@@ -76,11 +85,6 @@ test.each(["light", "dark"] as const)("semantic brand tokens are renamed in %s",
   );
 });
 
-test("the primary ramp keeps the seeded values", () => {
-  expect(valueOf("color.brand.primary.500")).toBe("#4A63F0");
-  expect(valueOf("color.brand.primary.600")).toBe("#3949D6");
-});
-
 test("brand slots are exactly the five in the spec", () => {
   expect(Object.keys(coreJson.color.brand)).toEqual(SLOTS);
 });
@@ -92,11 +96,15 @@ test.each(SLOTS)("slot %s has every step, each a hex colour", (slot) => {
   for (const path of paths) expect(valueOf(path), path).toMatch(/^#[0-9A-F]{6}$/);
 });
 
-test("placeholder colours are always marked TODO-TROY, and real ones never are", () => {
-  for (const [path, token] of core) {
-    if (!path.startsWith("color.brand.")) continue;
-    expect(token.$description === "TODO-TROY", path).toBe(token.$value === PLACEHOLDER);
-  }
+// For primary this means the default settings reproduce the seed exactly.
+test.each(SLOTS)("slot %s is the ramp buildRamp makes from its chosen colour", (slot) => {
+  const [hex, step] = BRAND[slot];
+  expect(buildRamp(hex, rampOf("primary"))).toEqual({ ramp: rampOf(slot), anchor: step });
+});
+
+test("no TODO-TROY placeholders remain in the brand slots", () => {
+  const marked = [...core].filter(([, token]) => token.$description === "TODO-TROY");
+  expect(marked.map(([path]) => path)).toEqual([]);
 });
 
 test("font family defaults", () => {
@@ -105,13 +113,4 @@ test("font family defaults", () => {
     "Inter",
     "JetBrains Mono",
   ]);
-});
-
-test("color.js loads and anchors on the seed colour", () => {
-  const reference = Object.fromEntries(
-    STEPS.map((step) => [step, String(valueOf(`color.brand.primary.${step}`))]),
-  );
-  const { ramp, anchor } = buildRamp("#4A63F0", reference);
-  expect(anchor).toBe("500");
-  expect(ramp["500"]).toBe("#4A63F0");
 });
