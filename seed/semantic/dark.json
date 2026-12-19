@@ -30,7 +30,7 @@
       "$description": "Row and list-item hover."
     },
     "selected": {
-      "$value": "{color.brand.hero.950}",
+      "$value": "{color.brand.primary.950}",
       "$type": "color"
     },
     "inverse": {
@@ -77,25 +77,25 @@
       "$type": "color",
       "$description": "Text on highlight/{step}/fill. Identical in both modes by design — fill values are already light in both modes, so a mode-aware foreground would break contrast in dark mode."
     },
-    "on-brand-hero": {
+    "on-brand-primary": {
       "$value": "{color.neutral.900}",
       "$type": "color",
-      "$description": "Text on brand/hero/fill. Identical in both modes by design, matching fg/on-highlight's convention. Verify against every new brand slot's own fill before reusing — a differently-hued slot at the same lightness is not guaranteed to clear AA against the same neutral."
+      "$description": "Text on brand/primary/fill. Identical in both modes by design, matching fg/on-highlight's convention. Verify against every new brand slot's own fill before reusing — a differently-hued slot at the same lightness is not guaranteed to clear AA against the same neutral."
     },
     "inverse": {
       "$value": "{color.neutral.950}",
       "$type": "color"
     },
     "brand": {
-      "$value": "{color.brand.hero.300}",
+      "$value": "{color.brand.primary.300}",
       "$type": "color"
     },
     "link": {
-      "$value": "{color.brand.hero.300}",
+      "$value": "{color.brand.primary.300}",
       "$type": "color"
     },
     "link-hover": {
-      "$value": "{color.brand.hero.200}",
+      "$value": "{color.brand.primary.200}",
       "$type": "color"
     }
   },
@@ -115,7 +115,7 @@
       "$type": "color"
     },
     "brand": {
-      "$value": "{color.brand.hero.400}",
+      "$value": "{color.brand.primary.400}",
       "$type": "color"
     },
     "inverse": {
@@ -125,7 +125,7 @@
   },
   "focus": {
     "ring": {
-      "$value": "{color.brand.hero.400}",
+      "$value": "{color.brand.primary.400}",
       "$type": "color"
     },
     "offset": {
@@ -140,15 +140,15 @@
   "action": {
     "primary": {
       "bg": {
-        "$value": "{color.brand.hero.500}",
+        "$value": "{color.brand.primary.500}",
         "$type": "color"
       },
       "bg-hover": {
-        "$value": "{color.brand.hero.400}",
+        "$value": "{color.brand.primary.400}",
         "$type": "color"
       },
       "bg-active": {
-        "$value": "{color.brand.hero.300}",
+        "$value": "{color.brand.primary.300}",
         "$type": "color"
       },
       "bg-disabled": {
@@ -253,7 +253,7 @@
       "$type": "color"
     },
     "border-focus": {
-      "$value": "{color.brand.hero.400}",
+      "$value": "{color.brand.primary.400}",
       "$type": "color"
     },
     "border-error": {
@@ -360,36 +360,36 @@
     }
   },
   "brand": {
-    "hero": {
+    "primary": {
       "surface": {
-        "$value": "{color.brand.hero.900}",
+        "$value": "{color.brand.primary.900}",
         "$type": "color",
         "$description": "Tinted panels and backgrounds in this brand slot's hue."
       },
       "fill": {
-        "$value": "{color.brand.hero.400}",
+        "$value": "{color.brand.primary.400}",
         "$type": "color",
-        "$description": "The brand slot's own accent fill — chips, dots, tinted controls. Pair with fg.on-brand-hero."
+        "$description": "The brand slot's own accent fill — chips, dots, tinted controls. Pair with fg.on-brand-primary."
       },
       "fg": {
-        "$value": "{color.brand.hero.300}",
+        "$value": "{color.brand.primary.300}",
         "$type": "color",
-        "$description": "Text sitting on brand.hero.surface."
+        "$description": "Text sitting on brand.primary.surface."
       }
     }
   },
   "highlight": {
     "brand": {
       "surface": {
-        "$value": "{color.brand.hero.900}",
+        "$value": "{color.brand.primary.900}",
         "$type": "color"
       },
       "fill": {
-        "$value": "{color.brand.hero.400}",
+        "$value": "{color.brand.primary.400}",
         "$type": "color"
       },
       "fg": {
-        "$value": "{color.brand.hero.300}",
+        "$value": "{color.brand.primary.300}",
         "$type": "color"
       }
     },

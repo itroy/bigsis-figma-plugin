@@ -55,7 +55,7 @@
       }
     },
     "brand": {
-      "hero": {
+      "primary": {
         "50": {
           "$value": "#EFF3FF",
           "$type": "color"
@@ -99,6 +99,234 @@
         "950": {
           "$value": "#171B40",
           "$type": "color"
+        }
+      },
+      "complementary": {
+        "50": {
+          "$value": "#FF00FF",
+          "$type": "color",
+          "$description": "TODO-TROY"
+        },
+        "100": {
+          "$value": "#FF00FF",
+          "$type": "color",
+          "$description": "TODO-TROY"
+        },
+        "200": {
+          "$value": "#FF00FF",
+          "$type": "color",
+          "$description": "TODO-TROY"
+        },
+        "300": {
+          "$value": "#FF00FF",
+          "$type": "color",
+          "$description": "TODO-TROY"
+        },
+        "400": {
+          "$value": "#FF00FF",
+          "$type": "color",
+          "$description": "TODO-TROY"
+        },
+        "500": {
+          "$value": "#FF00FF",
+          "$type": "color",
+          "$description": "TODO-TROY"
+        },
+        "600": {
+          "$value": "#FF00FF",
+          "$type": "color",
+          "$description": "TODO-TROY"
+        },
+        "700": {
+          "$value": "#FF00FF",
+          "$type": "color",
+          "$description": "TODO-TROY"
+        },
+        "800": {
+          "$value": "#FF00FF",
+          "$type": "color",
+          "$description": "TODO-TROY"
+        },
+        "900": {
+          "$value": "#FF00FF",
+          "$type": "color",
+          "$description": "TODO-TROY"
+        },
+        "950": {
+          "$value": "#FF00FF",
+          "$type": "color",
+          "$description": "TODO-TROY"
+        }
+      },
+      "muted": {
+        "50": {
+          "$value": "#FF00FF",
+          "$type": "color",
+          "$description": "TODO-TROY"
+        },
+        "100": {
+          "$value": "#FF00FF",
+          "$type": "color",
+          "$description": "TODO-TROY"
+        },
+        "200": {
+          "$value": "#FF00FF",
+          "$type": "color",
+          "$description": "TODO-TROY"
+        },
+        "300": {
+          "$value": "#FF00FF",
+          "$type": "color",
+          "$description": "TODO-TROY"
+        },
+        "400": {
+          "$value": "#FF00FF",
+          "$type": "color",
+          "$description": "TODO-TROY"
+        },
+        "500": {
+          "$value": "#FF00FF",
+          "$type": "color",
+          "$description": "TODO-TROY"
+        },
+        "600": {
+          "$value": "#FF00FF",
+          "$type": "color",
+          "$description": "TODO-TROY"
+        },
+        "700": {
+          "$value": "#FF00FF",
+          "$type": "color",
+          "$description": "TODO-TROY"
+        },
+        "800": {
+          "$value": "#FF00FF",
+          "$type": "color",
+          "$description": "TODO-TROY"
+        },
+        "900": {
+          "$value": "#FF00FF",
+          "$type": "color",
+          "$description": "TODO-TROY"
+        },
+        "950": {
+          "$value": "#FF00FF",
+          "$type": "color",
+          "$description": "TODO-TROY"
+        }
+      },
+      "flipped": {
+        "50": {
+          "$value": "#FF00FF",
+          "$type": "color",
+          "$description": "TODO-TROY"
+        },
+        "100": {
+          "$value": "#FF00FF",
+          "$type": "color",
+          "$description": "TODO-TROY"
+        },
+        "200": {
+          "$value": "#FF00FF",
+          "$type": "color",
+          "$description": "TODO-TROY"
+        },
+        "300": {
+          "$value": "#FF00FF",
+          "$type": "color",
+          "$description": "TODO-TROY"
+        },
+        "400": {
+          "$value": "#FF00FF",
+          "$type": "color",
+          "$description": "TODO-TROY"
+        },
+        "500": {
+          "$value": "#FF00FF",
+          "$type": "color",
+          "$description": "TODO-TROY"
+        },
+        "600": {
+          "$value": "#FF00FF",
+          "$type": "color",
+          "$description": "TODO-TROY"
+        },
+        "700": {
+          "$value": "#FF00FF",
+          "$type": "color",
+          "$description": "TODO-TROY"
+        },
+        "800": {
+          "$value": "#FF00FF",
+          "$type": "color",
+          "$description": "TODO-TROY"
+        },
+        "900": {
+          "$value": "#FF00FF",
+          "$type": "color",
+          "$description": "TODO-TROY"
+        },
+        "950": {
+          "$value": "#FF00FF",
+          "$type": "color",
+          "$description": "TODO-TROY"
+        }
+      },
+      "zany": {
+        "50": {
+          "$value": "#FF00FF",
+          "$type": "color",
+          "$description": "TODO-TROY"
+        },
+        "100": {
+          "$value": "#FF00FF",
+          "$type": "color",
+          "$description": "TODO-TROY"
+        },
+        "200": {
+          "$value": "#FF00FF",
+          "$type": "color",
+          "$description": "TODO-TROY"
+        },
+        "300": {
+          "$value": "#FF00FF",
+          "$type": "color",
+          "$description": "TODO-TROY"
+        },
+        "400": {
+          "$value": "#FF00FF",
+          "$type": "color",
+          "$description": "TODO-TROY"
+        },
+        "500": {
+          "$value": "#FF00FF",
+          "$type": "color",
+          "$description": "TODO-TROY"
+        },
+        "600": {
+          "$value": "#FF00FF",
+          "$type": "color",
+          "$description": "TODO-TROY"
+        },
+        "700": {
+          "$value": "#FF00FF",
+          "$type": "color",
+          "$description": "TODO-TROY"
+        },
+        "800": {
+          "$value": "#FF00FF",
+          "$type": "color",
+          "$description": "TODO-TROY"
+        },
+        "900": {
+          "$value": "#FF00FF",
+          "$type": "color",
+          "$description": "TODO-TROY"
+        },
+        "950": {
+          "$value": "#FF00FF",
+          "$type": "color",
+          "$description": "TODO-TROY"
         }
       }
     },
@@ -812,11 +1040,11 @@
   "font": {
     "family": {
       "display": {
-        "$value": "Config Mono",
+        "$value": "Inter",
         "$type": "fontFamilies"
       },
       "body": {
-        "$value": "Helvetica Neue",
+        "$value": "Inter",
         "$type": "fontFamilies"
       },
       "mono": {
