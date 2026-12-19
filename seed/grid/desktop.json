@@ -1,0 +1,54 @@
+{
+  "grid": {
+    "columns": {
+      "$value": 12,
+      "$type": "dimension"
+    },
+    "margin": {
+      "$value": "{space.24}",
+      "$type": "spacing"
+    },
+    "gutter": {
+      "$value": "{space.6}",
+      "$type": "spacing"
+    },
+    "viewport": {
+      "$value": 1440,
+      "$type": "sizing"
+    },
+    "container-max": {
+      "$value": "{grid.viewport}",
+      "$type": "sizing"
+    },
+    "row": {
+      "$value": "{font.lineHeight.md}",
+      "$type": "spacing"
+    },
+    "span": {
+      "full": {
+        "$value": "{grid.span.12}",
+        "$type": "sizing"
+      },
+      "half": {
+        "$value": "{grid.span.6}",
+        "$type": "sizing"
+      },
+      "third": {
+        "$value": "{grid.span.4}",
+        "$type": "sizing"
+      },
+      "quarter": {
+        "$value": "{grid.span.3}",
+        "$type": "sizing"
+      },
+      "sixth": {
+        "$value": "{grid.span.2}",
+        "$type": "sizing"
+      },
+      "twelfth": {
+        "$value": "{grid.span.1}",
+        "$type": "sizing"
+      }
+    }
+  }
+}
