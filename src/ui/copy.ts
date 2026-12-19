@@ -54,6 +54,9 @@ export const copy = {
   noMatch: (count: number) => `${count} with no match`,
   componentCopies: (count: number) =>
     count === 1 ? "1 component copy left alone" : `${count} component copies left alone`,
+  stuckLinks: (count: number) => `TODO-TROY ${count} the plugin can't change`,
+  copiesElsewhere: (count: number) =>
+    `TODO-TROY copies outside the selection that will also change: ${count}`,
   applyFirst: "TODO-TROY this file has no variables yet, apply the settings first",
   layersChanged: "TODO-TROY the layers changed, check the preview and relink again",
   relinkFailures: "TODO-TROY layers that could not be changed",

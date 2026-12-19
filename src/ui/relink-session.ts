@@ -12,6 +12,8 @@ export type RelinkState = {
   /** The press was held back because the layers no longer matched the preview. */
   changed?: boolean;
   failure?: string;
+  /** Layers the last press couldn't change. Kept until the next press. */
+  failures?: RelinkResult["failures"];
 };
 
 export type RelinkSession = {
@@ -42,33 +44,38 @@ export function createRelinkSession(
     get state() {
       return state;
     },
+    /** Also looks again when the tab is already open, for example after an undo. */
     open() {
-      if (state.open) return;
-      set({ open: true, busy: "scanning" });
+      if (state.busy) return;
+      set({ ...state, open: true, busy: "scanning" });
       post({ type: "watch-links", on: true });
     },
     close() {
       if (!state.open) return;
-      set({ open: false });
+      set({ open: false, failures: state.failures });
       post({ type: "watch-links", on: false });
     },
     canRelink,
     relink() {
       if (!canRelink() || state.id === undefined) return;
-      set({ ...state, busy: "relinking", changed: false, result: undefined });
+      set({ ...state, busy: "relinking", changed: false, result: undefined, failures: undefined });
       post({ type: "relink", id: state.id });
     },
     receive(message) {
-      if (!state.open) return;
+      if (message.type === "relinked" && message.result.failures.length) {
+        state = { ...state, failures: message.result.failures };
+      }
+      const { open, failures } = state;
+      if (!open) return;
       if (message.type === "links") {
         const { id, plan, changed } = message;
-        set({ open: true, id, plan, changed });
+        set({ open, id, plan, changed, failures });
       } else if (message.type === "relinked") {
         const { id, plan, result } = message;
-        set({ open: true, id, plan, result, changed: false });
+        set({ open, id, plan, result, changed: false, failures });
       } else if (message.type === "relink-error") {
         // Without a fresh preview there is nothing the designer could safely press.
-        set({ open: true, failure: message.message });
+        set({ open, failure: message.message, failures });
       }
     },
   };

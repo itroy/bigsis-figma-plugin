@@ -8,32 +8,39 @@ export function createRelinker(host: Host) {
   let watching = false;
   let latest = 0;
   let seen: { id: number; fingerprint: string } | undefined;
+  /** Goes up with every reason to look again, so an outdated scan can stop. */
+  let reason = 0;
 
-  async function look() {
+  async function look(stopped?: () => boolean) {
     seen = undefined;
-    const found = await scan(host);
+    const found = await scan(host, stopped);
+    if (!found) return undefined;
     seen = { id: ++latest, fingerprint: found.fingerprint };
     return { ...found, id: latest };
   }
 
-  async function preview(): Promise<void> {
-    if (!watching) return;
-    const { id, plan } = await look();
-    host.post({ type: "links", id, plan, changed: false });
-  }
-
   return {
-    preview,
     isWatching: () => watching,
-    async watch(on: boolean): Promise<void> {
+    /** Takes effect at once, so scans already waiting are dropped. */
+    watch(on: boolean): void {
       watching = on;
-      await preview();
+      reason++;
+    },
+    outdate: () => void reason++,
+    async preview(): Promise<void> {
+      const mine = reason;
+      const stopped = () => !watching || reason !== mine;
+      if (stopped()) return;
+      const found = await look(stopped);
+      if (found && watching) {
+        host.post({ type: "links", id: found.id, plan: found.plan, changed: false });
+      }
     },
     async relink(id: number): Promise<void> {
       // Only what the designer has seen can be relinked.
       if (seen?.id !== id) return;
       const { fingerprint } = seen;
-      const now = await look();
+      const now = (await look())!;
       if (now.fingerprint !== fingerprint) {
         host.post({ type: "links", id: now.id, plan: now.plan, changed: true });
         return;
@@ -44,7 +51,7 @@ export function createRelinker(host: Host) {
       } finally {
         host.commitUndo();
       }
-      const after = await look();
+      const after = (await look())!;
       host.post({ type: "relinked", id: after.id, plan: after.plan, result });
     },
   };

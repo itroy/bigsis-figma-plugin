@@ -140,3 +140,72 @@ test("an error shows on this tab, and the next preview clears it", async () => {
   expect(session.state.failure).toBeUndefined();
   expect(session.canRelink()).toBe(true);
 });
+
+/** Makes every read of the file slow, as a big page would. */
+function slow(port: Awaited<ReturnType<typeof open>>["port"], ms: number) {
+  const read = port.variables.getLocalVariablesAsync;
+  let scans = 0;
+  port.variables.getLocalVariablesAsync = async () => {
+    scans++;
+    await new Promise((resolve) => setTimeout(resolve, ms));
+    return read();
+  };
+  return () => scans;
+}
+
+test("selection changes don't pile up behind a slow scan, and closing the tab stops them", async () => {
+  const { port, posted, session, controller, settle } = await open();
+  const reads = slow(port, 3000);
+  session.open();
+  for (let i = 0; i < 10; i++) {
+    controller.selectionChanged();
+    await settle();
+  }
+  session.close();
+  await vi.advanceTimersByTimeAsync(60_000);
+  // Each scan reads the variables twice.
+  expect(reads()).toBeLessThanOrEqual(4);
+  expect(posted.length).toBeLessThanOrEqual(1);
+});
+
+test("layers that failed stay listed when the selection changes", async () => {
+  const { file, session, settle, select } = await open();
+  file.refuse = ["One"];
+  session.open();
+  await settle();
+  session.relink();
+  await vi.advanceTimersByTimeAsync(0);
+  await select(file.page.children[0]!);
+  expect(session.state.result).toBeUndefined();
+  expect(session.state.failures).toEqual([{ layer: "One", message: "in set: refused" }]);
+  session.relink();
+  expect(session.state.failures).toBeUndefined();
+});
+
+test("a press that breaks off can still be undone", async () => {
+  const { file, port, session, settle, undoSteps } = await open();
+  file.page.children = [file.textLayer([{ characters: "Hi", boundVariables: { fontSize: alias(file.old.find("Primitives", "font/size/md")) } }])];
+  session.open();
+  await settle();
+  const read = port.variables.getLocalVariablesAsync;
+  let reads = 0;
+  port.variables.getLocalVariablesAsync = async () => {
+    // The press reads twice to check and then moves; the look afterwards fails.
+    if (++reads > 2) throw new Error("file is busy");
+    return read();
+  };
+  session.relink();
+  await settle();
+  expect(undoSteps()).toBe(1);
+  expect(session.state.failure).toBe("file is busy");
+});
+
+test("pressing the open tab looks again, for example after an undo", async () => {
+  const { file, frame, session, settle } = await open();
+  session.open();
+  await settle();
+  file.page.children.push(frame("Three"));
+  session.open();
+  await settle();
+  expect(session.state.plan?.variables).toBe(3);
+});

@@ -249,7 +249,9 @@ whole current page when nothing is selected. Hidden and locked layers count.
 - Variables on any property that can hold one: fills, strokes, effects, size,
   spacing, radius, border width, opacity, layout grids and text.
 - Text styles, including those on part of a text layer.
-- Modes set on a frame, such as Dark, matched by collection and mode name.
+- Modes set on a frame, such as Dark, matched by collection and mode name. The
+  old file's setting stays too, since component copies inside may follow it. A
+  layer selected inside a Dark frame gets Dark itself, so it looks the same.
 
 **How a match is made:** same collection name, same variable name, same type.
 Text styles match by name. If there is no match, the earlier generator's names
@@ -272,7 +274,9 @@ Their values are now modes of `grid/viewport`, so they have no single match.
 - Links with no match, with the variable's name.
 - Copies of components (instances). Changing one would add overrides to that
   copy. If its main component is in the selection, that is relinked and the copy
-  follows.
+  follows. Such a copy is only given the modes it already had, or it would fall
+  back to Light.
+- Variables in places a plugin can't change, such as shader settings.
 - The earlier generator's `Elevation/…` effect styles, since shadows are out of
   version 1.
 
@@ -287,7 +291,7 @@ Their values are now modes of `grid/viewport`, so they have no single match.
 - It never creates, changes or deletes a variable or style. If this file has no
   Big Sis variables yet, the panel says to apply the settings first.
 
-**To test first, in real Figma:** whether a plugin can read the name and
+**Tested in real Figma, 2026-12-19, and it can:** whether a plugin can read the name and
 collection of a variable from the other file after pasting. Matching depends on
 it, and it can't be tested outside Figma.
 

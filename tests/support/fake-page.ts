@@ -22,6 +22,8 @@ export type Run = {
 /** Two files: `old`, where the frames come from, and `here`, with a page to paste into. */
 export class FakePage {
   writes = 0;
+  /** In case Figma lets go of a text style when the font under it changes. */
+  fontDetachesStyle = false;
   refuse: string[] = [];
   readonly old = new FakeVariables({ idPrefix: "old-" });
   readonly here: FakeVariables;
@@ -80,6 +82,7 @@ export class FakePage {
       const style = { fills: "fillStyleId", strokes: "strokeStyleId", effects: "effectStyleId" }[key];
       Object.defineProperty(node, key, {
         enumerable: true,
+        configurable: true,
         get: () => live[key],
         set: (next: unknown) => {
           write();
@@ -90,10 +93,20 @@ export class FakePage {
     }
     Object.defineProperty(node, "boundVariables", { get: () => ({ ...bound }) });
     Object.assign(node.explicitVariableModes, props.modes);
+    if (type === "COMPONENT") {
+      Object.assign(node, {
+        getInstancesAsync: async () => {
+          const mains = [...this.instances].map(async (copy) =>
+            (await (copy as InstanceNode).getMainComponentAsync()) === (node as unknown) ? copy : null,
+          );
+          return (await Promise.all(mains)).filter((copy) => copy !== null);
+        },
+      });
+    }
     return node as unknown as SceneNode;
   }
 
-  textLayer(runs: Run[], name = "Text"): TextNode {
+  textLayer(runs: Run[], name = "Text", type = "TEXT"): TextNode {
     const segments = runs.map((run) => ({
       fontName: { family: "Inter", style: "Regular" },
       fills: [] as Paint[],
@@ -119,9 +132,10 @@ export class FakePage {
     const needFont = (font: FontName) => {
       if (!this.text.isLoaded(font)) throw new Error(`unloaded font ${font.family} ${font.style}`);
     };
-    const node = this.layer("TEXT", { name });
+    const node = this.layer(type, { name });
     return Object.assign(node, {
       getStyledTextSegments: () => segments.map((segment) => ({ ...segment })),
+      getRangeTextStyleId: (start: number, end: number) => inRange(start, end).textStyleId,
       setRangeFills: (start: number, end: number, fills: Paint[]) => {
         const run = inRange(start, end);
         needFont(run.fontName);
@@ -146,12 +160,22 @@ export class FakePage {
         needFont(style.fontName);
         this.write(name);
         // The style takes over, bold words included.
-        Object.assign(inRange(start, end), { textStyleId: id, fontName: style.fontName, textDecoration: "NONE" });
+        Object.assign(inRange(start, end), {
+          textStyleId: id,
+          fontName: style.fontName,
+          textDecoration: "NONE",
+          textDecorationColor: null,
+        });
       },
       setRangeFontName: (start: number, end: number, fontName: FontName) => {
         needFont(fontName);
         this.write(name);
         inRange(start, end).fontName = fontName;
+        if (this.fontDetachesStyle) inRange(start, end).textStyleId = "";
+      },
+      setRangeTextDecorationColor: (start: number, end: number, value: TextDecorationColor) => {
+        this.write(name);
+        Object.assign(inRange(start, end), { textDecorationColor: value });
       },
       setRangeTextDecoration: (start: number, end: number, textDecoration: TextDecoration) => {
         this.write(name);
@@ -165,6 +189,16 @@ export class FakePage {
       getMainComponentAsync: async () => main,
     });
   }
+
+  /** Gives every layer its parent, as Figma does. */
+  private adopt(parent: object, children: readonly SceneNode[]): void {
+    for (const child of children) {
+      Object.defineProperty(child, "parent", { value: parent, configurable: true });
+      if (child.type === "INSTANCE") this.instances.add(child);
+      if ("children" in child) this.adopt(child, child.children);
+    }
+  }
+  private readonly instances = new Set<SceneNode>();
 
   port(): RelinkPort {
     const { here, old, text, oldText, foreignStyles } = this;
@@ -196,7 +230,10 @@ export class FakePage {
               ? { ...pick(oldText.styles.find((style) => `old-${style.id}` === id)!), remote: true }
               : null)) as BaseStyle | null,
       },
-      page: () => this.page as unknown as PageNode,
+      page: () => {
+        this.adopt(this.page, this.page.children);
+        return this.page as unknown as PageNode;
+      },
     };
   }
 }

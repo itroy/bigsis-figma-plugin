@@ -105,6 +105,11 @@ body:not(.relinking) :is(.links, .links-footer),
   padding: 16px var(--edge);
 }
 
+.aside {
+  padding: 0 var(--edge) 16px;
+  color: var(--warning);
+}
+
 .tile {
   display: grid;
   gap: 2px;

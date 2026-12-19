@@ -30,7 +30,8 @@ function tally(names: string[]): { name: string; count: number }[] {
 }
 
 function contents(plan: RelinkPlan): HTMLElement[] {
-  const left = plan.unmatched.reduce((sum, { count }) => sum + count, 0);
+  const total = (list: { count: number }[]) => list.reduce((sum, { count }) => sum + count, 0);
+  const [left, stuck] = [total(plan.unmatched), total(plan.stuck)];
   const tiles = KINDS.map((kind) =>
     el(
       "div",
@@ -41,13 +42,14 @@ function contents(plan: RelinkPlan): HTMLElement[] {
   );
   return [
     el("div", { class: "tiles" }, ...tiles),
+    plan.elsewhere ? el("p", { class: "aside" }, copy.copiesElsewhere(plan.elsewhere)) : undefined,
     group(copy.noMatch(left), plan.unmatched),
+    group(copy.stuckLinks(stuck), plan.stuck),
     group(copy.componentCopies(plan.copies.length), tally(plan.copies)),
   ].filter((node) => node !== undefined);
 }
 
-function notices({ failure, changed, plan, result }: RelinkState): HTMLElement[] {
-  const failures = result?.failures ?? [];
+function notices({ failure, changed, plan, failures = [] }: RelinkState): HTMLElement[] {
   return [
     failure ? notice(copy.failure, [failure], "danger") : undefined,
     changed ? notice(copy.layersChanged, [], "warning") : undefined,

@@ -69,7 +69,7 @@ export function createController(host: Host): Controller {
       host.post({ type: "fonts", families: [...families].sort((a, b) => a.localeCompare(b)) });
       return;
     }
-    if (message.type === "watch-links") return relinker.watch(message.on);
+    if (message.type === "watch-links") return relinker.preview();
     const { id } = message;
     if (message.type === "relink") return relinker.relink(id);
     if (message.type === "preview") {
@@ -96,6 +96,7 @@ export function createController(host: Host): Controller {
   let willLook = false;
   return {
     receive(message) {
+      if (message.type === "watch-links") relinker.watch(message.on);
       return enqueue(
         () => handle(message),
         (error) => {
@@ -107,11 +108,16 @@ export function createController(host: Host): Controller {
     },
     selectionChanged() {
       // Clicking through layers quickly only needs a look at the last one.
-      if (!relinker.isWatching() || willLook) return;
+      if (!relinker.isWatching()) return;
+      relinker.outdate();
+      if (willLook) return;
       willLook = true;
       setTimeout(() => {
-        willLook = false;
-        void enqueue(relinker.preview, relinkFailed);
+        // Still "will look" while it waits its turn, so at most one is waiting.
+        void enqueue(() => {
+          willLook = false;
+          return relinker.preview();
+        }, relinkFailed);
       }, 150);
     },
   };
