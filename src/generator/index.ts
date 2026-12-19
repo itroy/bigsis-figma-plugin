@@ -1,0 +1,92 @@
+import { buildRamp } from "../../seed/color.js";
+import { generateGrid, type Fallback, type GridLayout } from "./grid";
+import { scaleCore } from "./scale";
+import { scopesFor, type Layer } from "./scopes";
+import { GRID_MODES, seed, type GridMode } from "./seed";
+import { validateSettings, type Settings } from "./settings";
+import { textStyles, type TextStyle } from "./text-styles";
+import type { Token, TokenMap } from "./tokens";
+
+export { GRID_MODES } from "./seed";
+export { BASELINES, DEFAULT_SETTINGS, SettingError, type Settings } from "./settings";
+
+/** Keyed by token path. Aliases stay as "{path}" strings. */
+export type TokenSet = {
+  primitives: TokenMap;
+  semantic: Record<"Light" | "Dark", TokenMap>;
+  component: TokenMap;
+  grid: Record<GridMode, TokenMap>;
+  textStyles: TextStyle[];
+  /** No entry means Figma has no variable type for the token. */
+  scopes: ReadonlyMap<string, readonly VariableScope[]>;
+  layouts: Record<GridMode, GridLayout>;
+  fallbacks: Fallback[];
+};
+
+const BRAND = "color.brand.primary.";
+/** Shadows, durations and easings. */
+const NOT_VARIABLES = ["boxShadow", "other"];
+
+/** New values for core tokens that come straight from a setting, by path. */
+function settingValues({ brandColour, fonts }: Settings): Map<string, string> {
+  const reference = Object.fromEntries(
+    [...seed.core]
+      .filter(([path]) => path.startsWith(BRAND))
+      .map(([path, token]) => [path.slice(BRAND.length), String(token.$value)]),
+  );
+  const { ramp } = buildRamp(brandColour, reference);
+  return new Map([
+    ...Object.entries(ramp).map(([step, hex]): [string, string] => [BRAND + step, hex]),
+    ...Object.entries(fonts).map(([role, name]): [string, string] => [`font.family.${role}`, name]),
+  ]);
+}
+
+/** Settings in, token set out. Throws a SettingError that names a bad setting. */
+export function generate(settings: Settings): TokenSet {
+  validateSettings(settings);
+
+  const replaced = settingValues(settings);
+  const core = new Map<string, Token>(
+    [...scaleCore(seed.core, settings.baseline)].map(([path, token]) => {
+      const $value = replaced.get(path);
+      return [path, $value === undefined ? token : { ...token, $value }];
+    }),
+  );
+  const primitives = new Map([...core].filter(([, token]) => token.$type !== "typography"));
+
+  const grids = {
+    Mobile: generateGrid("Mobile", settings.viewports.Mobile, core),
+    Tablet: generateGrid("Tablet", settings.viewports.Tablet, core),
+    Desktop: generateGrid("Desktop", settings.viewports.Desktop, core),
+    Wide: generateGrid("Wide", settings.viewports.Wide, core),
+  };
+  const perMode = <T>(pick: (grid: (typeof grids)[GridMode]) => T): Record<GridMode, T> => ({
+    Mobile: pick(grids.Mobile),
+    Tablet: pick(grids.Tablet),
+    Desktop: pick(grids.Desktop),
+    Wide: pick(grids.Wide),
+  });
+
+  const scopes = new Map<string, readonly VariableScope[]>();
+  const addScopes = (layer: Layer, tokens: TokenMap) => {
+    for (const [path, token] of tokens) {
+      if (!NOT_VARIABLES.includes(token.$type)) scopes.set(path, scopesFor(path, token, layer));
+    }
+  };
+  // Every mode of a collection holds the same tokens, so one mode is enough.
+  addScopes("primitives", primitives);
+  addScopes("semantic", seed.semantic.Light);
+  addScopes("component", seed.component);
+  addScopes("grid", grids.Mobile.tokens);
+
+  return {
+    primitives,
+    semantic: seed.semantic,
+    component: seed.component,
+    grid: perMode((grid) => grid.tokens),
+    textStyles: textStyles(core),
+    scopes,
+    layouts: perMode((grid) => grid.layout),
+    fallbacks: GRID_MODES.flatMap((mode) => grids[mode].fallbacks),
+  };
+}

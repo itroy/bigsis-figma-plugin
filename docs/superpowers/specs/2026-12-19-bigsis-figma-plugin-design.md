@@ -34,6 +34,8 @@ anything I've designed.
 - Customising highlights.
 - Type sizes that change per breakpoint.
 - The 5px baseline option.
+- Shadows. The seed's elevation tokens stay in the generator's output, but the
+  plugin doesn't create anything in Figma for them.
 
 ## Anti-goals
 
@@ -153,16 +155,17 @@ Settings saved inside the Figma file (plugin data on the document)
 - Spacing: `space.N` = N × micro unit (matches the seed, where `space.6` = 24 at
   baseline 24).
 - Values that scale by baseline ÷ 24: font sizes, line heights, space-after,
-  rhythm steps, and anything that aliases spacing.
+  rhythm steps, icon and control sizes, and anything that aliases spacing.
 - Line heights and space-after are all multiples of 4 at baseline 24, so they
   scale to whole pixels at every option.
 - Font sizes are rounded to the nearest whole pixel. This is the single declared
   rounding rule for scale values, and the panel shows it.
-- Rhythm fractions (`half`, `third`, `quarter`, `eighth`) keep exact decimal
-  values when they don't come out whole (for example, `eighth` = 2.25 at
-  baseline 18). Tested in the same pass as half-pixel margins.
+- Rhythm fractions (`half`, `third`, `quarter`, `eighth`) and `space.half` keep
+  exact decimal values when they don't come out whole (for example, `eighth` =
+  2.25 at baseline 18). Tested in the same pass as half-pixel margins.
 - Fixed (do not scale): radius, border width, opacity, duration, easing, letter
-  spacing (already percentages), the `breakpoint.*` tokens.
+  spacing (already percentages), container and panel sizes, `space.px`, the
+  `breakpoint.*` tokens.
 
 ### 5. Fonts and text styles
 

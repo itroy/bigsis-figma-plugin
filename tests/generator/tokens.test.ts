@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { checkAliases, findAliases, flattenTokens } from "./tokens";
+import { checkAliases, findAliases, flattenTokens } from "../../src/generator/tokens";
 
 const t = ($value: unknown) => ({ $value, $type: "x" });
 
