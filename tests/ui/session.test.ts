@@ -1,8 +1,10 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { DEFAULT_SETTINGS } from "../../src/generator";
 import { createController } from "../../src/plugin/controller";
+import type { RelinkPort } from "../../src/relink/relink";
 import type { ToPanel, ToPlugin } from "../../src/plugin/messages";
 import { countChanges, createSession } from "../../src/ui/session";
+import { FakePage } from "../support/fake-page";
 import { FakeText } from "../support/fake-text";
 import { FakeVariables } from "../support/fake-variables";
 
@@ -14,7 +16,8 @@ async function open(variables = new FakeVariables()) {
   const sent: ToPlugin[] = [];
   const data = new Map<string, string>();
   const controller = createController({
-    variables,
+    ...new FakePage(variables).port(),
+    variables: variables as unknown as RelinkPort["variables"],
     text: new FakeText(variables),
     root: {
       getSharedPluginData: (_: string, key: string) => data.get(key) ?? "",

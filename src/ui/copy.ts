@@ -43,6 +43,21 @@ export const copy = {
     description: "TODO-TROY description",
   } satisfies Record<TextStyleField, string>,
 
+  // The relink tab
+  settingsTab: "Settings",
+  relink: "Relink",
+  wholePage: "Whole page",
+  selected: (count: number) => (count === 1 ? "1 selected layer" : `${count} selected layers`),
+  linksWillMove: (count: number) => (count === 1 ? "1 link will move" : `${count} links will move`),
+  linksMoved: (count: number) => (count === 1 ? "1 link moved" : `${count} links moved`),
+  linkKinds: { variables: "Variables", textStyles: "Text styles", modes: "Modes" },
+  noMatch: (count: number) => `${count} with no match`,
+  componentCopies: (count: number) =>
+    count === 1 ? "1 component copy left alone" : `${count} component copies left alone`,
+  applyFirst: "TODO-TROY this file has no variables yet, apply the settings first",
+  layersChanged: "TODO-TROY the layers changed, check the preview and relink again",
+  relinkFailures: "TODO-TROY layers that could not be changed",
+
   // Headings in the change preview
   newModes: "TODO-TROY modes that will be added",
   conflicts: "TODO-TROY left alone: the name is taken by another type of variable",

@@ -1,7 +1,9 @@
 import { expect, test } from "vitest";
 import { DEFAULT_SETTINGS } from "../../src/generator";
 import { createController } from "../../src/plugin/controller";
+import type { RelinkPort } from "../../src/relink/relink";
 import type { ToPanel } from "../../src/plugin/messages";
+import { FakePage } from "../support/fake-page";
 import { FakeText } from "../support/fake-text";
 import { FakeVariables } from "../support/fake-variables";
 
@@ -15,7 +17,8 @@ function open(variables = new FakeVariables()) {
     setSharedPluginData: (_: string, key: string, value: string) => void data.set(key, value),
   };
   const { receive } = createController({
-    variables,
+    ...new FakePage(variables).port(),
+    variables: variables as unknown as RelinkPort["variables"],
     text,
     root,
     post: (message) => void posted.push(structuredClone(message)),

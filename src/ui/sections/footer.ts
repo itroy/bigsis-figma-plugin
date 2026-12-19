@@ -1,5 +1,6 @@
 import { copy } from "../copy";
 import { el } from "../dom";
+import { notice } from "../notice";
 import type { MakeSection } from "../section";
 import { countChanges, type SessionState } from "../session";
 
@@ -12,15 +13,6 @@ function summaryText({ plan }: SessionState): string {
     unused > 0 ? copy.noLongerUsed(unused) : undefined,
   ];
   return parts.filter(Boolean).join(", ");
-}
-
-function notice(title: string, lines: string[], tone: "warning" | "danger"): HTMLElement {
-  return el(
-    "div",
-    { class: `notice ${tone}` },
-    el("strong", {}, title),
-    ...lines.map((line) => el("span", {}, line)),
-  );
 }
 
 function notices({ failure, fileChanged, result }: SessionState): HTMLElement[] {

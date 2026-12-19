@@ -91,6 +91,12 @@ export function createSession(post: (message: ToPlugin) => void, onChange: () =>
         update(message.settings);
       } else if (message.type === "fonts") {
         set({ ...state, families: message.families });
+      } else if (
+        message.type === "links" ||
+        message.type === "relinked" ||
+        message.type === "relink-error"
+      ) {
+        return; // For the relink tab.
       } else if (message.type === "error") {
         const { id, message: failure, retry } = message;
         if (id !== undefined && id !== latest) return;

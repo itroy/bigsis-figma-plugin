@@ -169,16 +169,16 @@ export function findLinks(port: BindPort, node: SceneNode | PageNode): Link[] {
   }
   if ("effects" in node && node.effects.length && !owned(node.effectStyleId)) {
     const move = (i: number, field: string, to: Variable) => {
-      const bind = port.variables.setBoundVariableForEffect;
-      const next = bind(node.effects[i]!, field as VariableBindableEffectField, to);
+      const key = field as VariableBindableEffectField;
+      const next = port.variables.setBoundVariableForEffect(node.effects[i]!, key, to);
       node.effects = replaceAt(node.effects, i, next);
     };
     links.push(...partLinks(node.effects, move));
   }
   if ("layoutGrids" in node && node.layoutGrids.length && !owned(node.gridStyleId)) {
     const move = (i: number, field: string, to: Variable) => {
-      const bind = port.variables.setBoundVariableForLayoutGrid;
-      const next = bind(node.layoutGrids[i]!, field as VariableBindableLayoutGridField, to);
+      const key = field as VariableBindableLayoutGridField;
+      const next = port.variables.setBoundVariableForLayoutGrid(node.layoutGrids[i]!, key, to);
       node.layoutGrids = replaceAt(node.layoutGrids, i, next);
     };
     links.push(...partLinks(node.layoutGrids, move));

@@ -1,18 +1,26 @@
 import { generate, type Settings } from "../generator";
+import type { RelinkPort } from "../relink/relink";
 import { messageOf } from "../sync/apply";
 import { variableKey } from "../sync/desired";
 import { applyFile, planFile, type FilePort } from "../sync/file";
 import type { Preview, ToPanel, ToPlugin } from "./messages";
+import { createRelinker } from "./relinker";
 import { loadSettings, saveSettings, type DataHost } from "./storage";
 
 /** The parts of Figma the plugin uses, passed in so tests can stand in for them. */
-export type Host = FilePort & {
+export type Host = FilePort & RelinkPort & {
   root: DataHost;
   post: (message: ToPanel) => void;
   commitUndo: () => void;
 };
 
-export function createController(host: Host): { receive: (message: ToPlugin) => Promise<void> } {
+export type Controller = {
+  receive: (message: ToPlugin) => Promise<void>;
+  selectionChanged: () => void;
+};
+
+export function createController(host: Host): Controller {
+  const relinker = createRelinker(host);
   let preview: ({ id: number; settings: Settings } & Preview) | undefined;
   let fonts: FontName[] | undefined;
   /** Modes Figma's plan doesn't allow. Not worth offering again until the panel reopens. */
@@ -61,7 +69,9 @@ export function createController(host: Host): { receive: (message: ToPlugin) => 
       host.post({ type: "fonts", families: [...families].sort((a, b) => a.localeCompare(b)) });
       return;
     }
+    if (message.type === "watch-links") return relinker.watch(message.on);
     const { id } = message;
+    if (message.type === "relink") return relinker.relink(id);
     if (message.type === "preview") {
       preview = undefined;
       host.post({ type: "preview", id, ...(await makePreview(id, message.settings)) });
@@ -76,17 +86,33 @@ export function createController(host: Host): { receive: (message: ToPlugin) => 
     else await apply(id, settings);
   }
 
-  // One message at a time, so a preview never reads a half-applied file.
+  // One thing at a time, so a preview never reads a half-changed file.
   let queue = Promise.resolve();
+  const enqueue = (job: () => Promise<void>, failed: (error: unknown) => void) =>
+    (queue = queue.then(job).catch(failed));
+  const relinkFailed = (error: unknown) =>
+    host.post({ type: "relink-error", message: messageOf(error) });
+
+  let willLook = false;
   return {
     receive(message) {
-      queue = queue
-        .then(() => handle(message))
-        .catch((error: unknown) => {
+      return enqueue(
+        () => handle(message),
+        (error) => {
+          if (message.type === "watch-links" || message.type === "relink") return relinkFailed(error);
           const id = message.type === "ready" ? undefined : message.id;
           host.post({ type: "error", ...(id !== undefined && { id }), message: messageOf(error) });
-        });
-      return queue;
+        },
+      );
+    },
+    selectionChanged() {
+      // Clicking through layers quickly only needs a look at the last one.
+      if (!relinker.isWatching() || willLook) return;
+      willLook = true;
+      setTimeout(() => {
+        willLook = false;
+        void enqueue(relinker.preview, relinkFailed);
+      }, 150);
     },
   };
 }

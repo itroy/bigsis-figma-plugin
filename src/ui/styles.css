@@ -28,7 +28,7 @@
 
 body {
   display: grid;
-  grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
+  grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
   height: 100vh;
   background: var(--bg);
   color: var(--text);
@@ -38,8 +38,9 @@ body {
 }
 
 main,
-.sheet {
-  grid-area: 1 / 1;
+.sheet,
+.links {
+  grid-area: 2 / 1;
   overflow-y: auto;
   overscroll-behavior: contain;
   transition: opacity 120ms;
@@ -60,6 +61,84 @@ select {
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 1px;
+}
+
+/* Tabs */
+
+.tabs {
+  display: flex;
+  gap: 16px;
+  padding: 0 var(--edge);
+  border-bottom: 1px solid var(--border);
+}
+
+.tab {
+  padding: 10px 0;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--text-soft);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.tab:hover,
+.tab[aria-selected="true"] {
+  color: var(--text);
+}
+
+.tab[aria-selected="true"] {
+  border-color: var(--brand);
+}
+
+body:not(.relinking) :is(.links, .links-footer),
+.relinking > :is(main, .sheet, .footer:not(.links-footer)) {
+  display: none;
+}
+
+/* Relink */
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding: 16px var(--edge);
+}
+
+.tile {
+  display: grid;
+  gap: 2px;
+  padding: 12px;
+  border-radius: 8px;
+  background: var(--bg-soft);
+  color: var(--text-soft);
+}
+
+.tile b {
+  color: var(--text);
+  font: 600 22px/28px Inter, system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+.tile.none b {
+  color: var(--text-soft);
+}
+
+.links > .group {
+  border-top: 1px solid var(--border);
+  padding-bottom: 8px;
+}
+
+.grow {
+  flex: 1;
+  min-height: 36px;
+  align-content: center;
+}
+
+.grow small {
+  color: var(--text-soft);
+  font-size: 11px;
+  font-weight: 400;
 }
 
 /* Header */
@@ -524,6 +603,7 @@ legend {
 /* Footer */
 
 .footer {
+  grid-row: 3;
   position: relative;
   border-top: 1px solid var(--border);
   background: var(--bg);

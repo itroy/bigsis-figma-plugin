@@ -22,7 +22,7 @@ afterAll(() => rm(outDir, { recursive: true, force: true }));
 test("code.js opens the panel with the built HTML and listens to it", () => {
   const showUI = vi.fn();
   const ui: { onmessage?: unknown } = {};
-  vm.runInNewContext(code, { __html__: "<panel>", figma: { showUI, ui, variables: {}, root: {} } });
+  vm.runInNewContext(code, { __html__: "<panel>", figma: { showUI, ui, on: () => {}, variables: {}, root: {} } });
   expect(showUI).toHaveBeenCalledWith("<panel>", { width: 380, height: 720, themeColors: true });
   expect(ui.onmessage).toBeTypeOf("function");
 });
