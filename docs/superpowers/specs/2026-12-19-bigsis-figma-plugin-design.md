@@ -232,6 +232,65 @@ Settings saved inside the Figma file (plugin data on the document)
   fall back to full width, and the panel shows the fallback.
 - The panel shows the resulting column width and margin for each mode.
 
+### 7. Relinking pasted frames
+
+**Status:** proposed 2026-12-19, waiting for Troy's approval.
+
+Figma links a layer to a variable by a hidden ID, not by name. A frame pasted
+from another file stays linked to that file's variables, even when this file has
+variables with the same names. Relinking moves those links to this file's own
+variables and text styles.
+
+**What it looks at:** the selected layers and everything inside them, or the
+whole current page when nothing is selected. Hidden and locked layers count.
+
+**What it relinks:**
+
+- Variables on any property that can hold one: fills, strokes, effects, size,
+  spacing, radius, border width, opacity, layout grids and text.
+- Text styles, including those on part of a text layer.
+- Modes set on a frame, such as Dark, matched by collection and mode name.
+
+**How a match is made:** same collection name, same variable name, same type.
+Text styles match by name. If there is no match, the earlier generator's names
+are tried:
+
+| Earlier name | Name here |
+|---|---|
+| `color/brand/hero/{step}` | `color/brand/primary/{step}` |
+| `color/brand/{step}` | `color/brand/primary/{step}` |
+| `brand/hero/{part}` | `brand/primary/{part}` |
+| `fg/on-brand-hero` | `fg/on-brand-primary` |
+
+Checked against all 22 versions of the earlier generator's
+`figma-variables.json`: with these, every name matches except
+`viewport/mobile`, `tablet`, `desktop` and `wide`, which existed in one version.
+Their values are now modes of `grid/viewport`, so they have no single match.
+
+**What is left alone, and listed:**
+
+- Links with no match, with the variable's name.
+- Copies of components (instances). Changing one would add overrides to that
+  copy. If its main component is in the selection, that is relinked and the copy
+  follows.
+- The earlier generator's `Elevation/…` effect styles, since shadows are out of
+  version 1.
+
+**Rules:**
+
+- Nothing changes until the designer has seen how many links will move, and
+  which have no match, and has pressed the button. If the layers changed since,
+  a new preview comes back instead.
+- One press is one undo step.
+- A layer that can't be changed, for example because its font isn't installed,
+  is named, and the rest go through.
+- It never creates, changes or deletes a variable or style. If this file has no
+  Big Sis variables yet, the panel says to apply the settings first.
+
+**To test first, in real Figma:** whether a plugin can read the name and
+collection of a variable from the other file after pasting. Matching depends on
+it, and it can't be tested outside Figma.
+
 ## Left to the builder
 
 - Plugin UI technology (plain TypeScript, Preact or similar), as long as it
@@ -242,13 +301,14 @@ Settings saved inside the Figma file (plugin data on the document)
 
 ## Open items for Troy
 
+- Approve section 7 (Relinking pasted frames).
 - Approve the preset list and widths once they've been checked.
 - All user-facing copy (panel labels, messages, README). Builders use
   `TODO-TROY` placeholders.
 
 ## Build order
 
-Five plans, one branch each, each merged before the next starts:
+Six plans, one branch each, each merged before the next starts:
 
 0. **Repo setup** — tooling, plugin manifest, seed data, CI (continuous
    integration) running tests and build.
@@ -259,3 +319,5 @@ Five plans, one branch each, each merged before the next starts:
 3. **Panel** — settings UI, defaults, saved settings, change preview, Apply.
 4. **Fonts, text styles and presets** — font list, family variables, bound text
    styles, missing-weight warnings, viewport preset lists.
+5. **Relinking** — move pasted frames from another file's variables and text
+   styles to this file's, with a preview.
