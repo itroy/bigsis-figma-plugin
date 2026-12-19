@@ -1,10 +1,10 @@
-import type { SyncResult } from "./apply";
+import { messageOf, type SyncResult } from "./apply";
 import type { DesiredTextStyle, FontRole } from "./desired";
 
 /** The parts of Figma the text styles need. */
 export type TextPort = {
   listAvailableFontsAsync: () => Promise<{ fontName: FontName }[]>;
-  loadFontAsync: (font: FontName) => Promise<void>;
+  loadFontAsync: (font: FontNameInput) => Promise<void>;
   getLocalTextStylesAsync: () => Promise<TextStyle[]>;
   createTextStyle: () => TextStyle;
 };
@@ -32,6 +32,13 @@ const FIGMA_FIELD = {
   fontSize: "fontSize",
   lineHeight: "lineHeight",
 } as const satisfies Record<keyof DesiredTextStyle["bindings"], VariableBindableTextField>;
+
+type Bindable = keyof typeof FIGMA_FIELD;
+const BINDABLE = Object.keys(FIGMA_FIELD) as Bindable[];
+
+function unbind(style: TextStyle, field: Bindable): void {
+  if (style.boundVariables?.[FIGMA_FIELD[field]]) style.setBoundVariable(FIGMA_FIELD[field], null);
+}
 
 const close = (a: number, b: number) => Math.abs(a - b) < 0.0001;
 
@@ -61,9 +68,9 @@ function differingFields(
 ): TextStyleField[] {
   const raw = hasRawValue(style, wanted);
   return (Object.keys(raw) as TextStyleField[]).filter((field) => {
-    const key = field in wanted.bindings && wanted.bindings[field as keyof typeof FIGMA_FIELD];
+    const key = field in wanted.bindings && wanted.bindings[field as Bindable];
     if (!key) return !raw[field];
-    const boundId = style.boundVariables?.[FIGMA_FIELD[field as keyof typeof FIGMA_FIELD]]?.id;
+    const boundId = style.boundVariables?.[FIGMA_FIELD[field as Bindable]]?.id;
     return usable(key) ? !boundId || boundId !== variables.get(key)?.id : !!boundId || !raw[field];
   });
 }
@@ -111,14 +118,12 @@ function write(
   variables: Variables,
 ): void {
   const needs = (field: TextStyleField) => fields.includes(field);
-  const bindable = (Object.keys(FIGMA_FIELD) as (keyof typeof FIGMA_FIELD)[]).filter((field) =>
+  const bindable = BINDABLE.filter((field) =>
     // Family and weight make one font, so they are written together.
     field === "family" || field === "weight" ? needs("family") || needs("weight") : needs(field),
   );
   // A bound field has to be let go before its own value can change.
-  for (const field of bindable) {
-    if (style.boundVariables?.[FIGMA_FIELD[field]]) style.setBoundVariable(FIGMA_FIELD[field], null);
-  }
+  for (const field of bindable) unbind(style, field);
   if (bindable.includes("family")) style.fontName = wantedFont(wanted);
   if (needs("fontSize")) style.fontSize = wanted.fontSize;
   if (needs("lineHeight")) style.lineHeight = { unit: "PIXELS", value: wanted.lineHeight };
@@ -148,12 +153,14 @@ export async function applyTextStyles(
     void failures.push({
       collection: "Text styles",
       name,
-      message: error instanceof Error ? error.message : String(error),
+      message: messageOf(error),
     });
 
   // A style's current font may be one this computer doesn't have.
   const current = desired.flatMap(({ name }) => styles.get(name)?.fontName ?? []);
-  await Promise.allSettled(current.map((font) => api.loadFontAsync(font)));
+  // Whole families, since a designer's own layers may use other weights of them.
+  const families = new Set([...current, ...desired].map(({ family }) => family));
+  await Promise.allSettled([...families].map((family) => api.loadFontAsync({ family })));
 
   const ready: DesiredTextStyle[] = [];
   for (const wanted of desired) {
@@ -166,13 +173,15 @@ export async function applyTextStyles(
         fail(wanted.name, error);
       }
     }
-    // Left unchanged, so it must not follow its variables to the new font.
+    // Left unchanged, so it must not follow its variables to their new values.
     const style = styles.get(wanted.name);
-    const raw = style && hasRawValue(style, wanted);
-    if (!style || (raw!.family && raw!.weight)) continue;
+    if (!style) continue;
+    const same = hasRawValue(style, wanted);
+    const sameFont = same.family && same.weight;
     try {
-      for (const field of ["fontFamily", "fontStyle"] as const) {
-        if (style.boundVariables?.[field]) style.setBoundVariable(field, null);
+      for (const field of BINDABLE) {
+        const keeps = field === "family" || field === "weight" ? sameFont : same[field];
+        if (!keeps) unbind(style, field);
       }
     } catch (error) {
       fail(wanted.name, error);

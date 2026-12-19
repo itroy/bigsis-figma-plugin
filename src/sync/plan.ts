@@ -64,23 +64,26 @@ export async function readFileState(api: VariablesPort): Promise<FileState> {
   return { collections, variables };
 }
 
-/** Finds each mode we need in an existing collection. Missing ones are left out. */
+/**
+ * Finds each mode we need. Missing ones are left out. `renameFirst` is for a
+ * collection whose modes nobody has named yet.
+ */
 export function matchModes(
   collection: VariableCollection,
   wanted: readonly string[],
+  isNew = false,
 ): { modeIds: Map<string, string>; renameFirst: boolean } {
   const modeIds = new Map<string, string>();
   for (const { name, modeId } of collection.modes) {
     if (wanted.includes(name)) modeIds.set(name, modeId);
   }
-  const only = collection.modes.length === 1 ? collection.modes[0] : undefined;
+  if (modeIds.size > 0) return { modeIds, renameFirst: false };
+  const first = wanted[0]!;
   // "Mode 1" is what Figma calls the mode of a collection nobody has set up.
-  const isDefault = only?.name === "Mode 1";
-  if (only && modeIds.size === 0 && (wanted.length === 1 || isDefault)) {
-    modeIds.set(wanted[0]!, only.modeId);
-    return { modeIds, renameFirst: isDefault };
-  }
-  return { modeIds, renameFirst: false };
+  const isUnnamed = isNew || (collection.modes.length === 1 && collection.modes[0]!.name === "Mode 1");
+  // With one mode there is no doubt which it is, so its name doesn't matter.
+  if (wanted.length === 1 || isUnnamed) modeIds.set(first, collection.defaultModeId);
+  return { modeIds, renameFirst: isNew || (isUnnamed && wanted.length > 1) };
 }
 
 const isAlias = (value: VariableValue): value is VariableAlias =>
@@ -176,10 +179,12 @@ export async function planSync(api: VariablesPort, desired: DesiredCollection[])
 
   for (const { name: collection, modes, variables } of desired) {
     const existing = file.collections.get(collection);
-    const modeIds = existing ? matchModes(existing, modes).modeIds : new Map<string, string>();
+    const { modeIds, renameFirst } = existing
+      ? matchModes(existing, modes)
+      : { modeIds: new Map<string, string>(), renameFirst: false };
     if (!existing) plan.newCollections.push(collection);
     else {
-      const missing = modes.filter((mode) => !modeIds.has(mode));
+      const missing = modes.filter((mode, i) => !modeIds.has(mode) || (renameFirst && i === 0));
       plan.newModes.push(...missing.map((mode) => ({ collection, mode })));
     }
 

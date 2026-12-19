@@ -10,6 +10,8 @@ export type SessionState = {
   output?: TokenSet;
   error?: SettingError;
   plan?: FilePlan;
+  /** The settings differ from the ones saved in the file. */
+  unsaved?: boolean;
   /** The font families to pick from. Missing until Figma has listed them. */
   families?: string[];
   busy?: "loading" | "previewing" | "applying";
@@ -35,7 +37,7 @@ const PREVIEW_DELAY = 200;
 
 export const countChanges = (plan: FilePlan) => ({
   changed:
-    plan.changed.reduce((sum, { values }) => sum + Math.max(values.length, 1), 0) +
+    plan.changed.reduce((sum, { values, details }) => sum + values.length + details.length, 0) +
     plan.textStyles.changed.length,
   created: plan.created.length + plan.newModes.length + plan.textStyles.created.length,
   unused: plan.unused.length,
@@ -68,7 +70,7 @@ export function createSession(post: (message: ToPlugin) => void, onChange: () =>
   }
 
   const canApply = () =>
-    !state.busy && !state.error && !state.failure && !!state.plan && needsApply(state.plan);
+    !state.busy && !state.error && !!state.plan && (needsApply(state.plan) || !!state.unsaved);
 
   return {
     get state() {
@@ -81,7 +83,7 @@ export function createSession(post: (message: ToPlugin) => void, onChange: () =>
     canApply,
     apply() {
       if (!canApply()) return;
-      set({ ...state, busy: "applying", fileChanged: false });
+      set({ ...state, busy: "applying", fileChanged: false, failure: undefined });
       post({ type: "apply", id: latest });
     },
     receive(message) {
@@ -90,14 +92,23 @@ export function createSession(post: (message: ToPlugin) => void, onChange: () =>
       } else if (message.type === "fonts") {
         set({ ...state, families: message.families });
       } else if (message.type === "error") {
-        set({ ...state, busy: undefined, failure: message.message });
-      } else if (message.id === latest) {
-        const { plan } = message;
-        if (message.type === "applied") {
-          const { skippedModes, failures } = message;
-          set({ ...state, plan, busy: undefined, result: { skippedModes, failures } });
-        } else {
-          set({ ...state, plan, busy: undefined, fileChanged: state.busy === "applying" });
+        const { id, message: failure, retry } = message;
+        if (id !== undefined && id !== latest) return;
+        // Without a fresh plan there is nothing the designer could safely apply.
+        const left = { plan: retry?.plan, unsaved: retry?.unsaved };
+        set({ ...state, ...left, busy: undefined, fileChanged: false, failure });
+      } else {
+        const { type, id, plan, unsaved } = message;
+        const result =
+          type === "applied"
+            ? { skippedModes: message.skippedModes, failures: message.failures }
+            : state.result;
+        if (id === latest) {
+          const fileChanged = type === "preview" && state.busy === "applying";
+          set({ ...state, plan, unsaved, result, fileChanged, busy: undefined, failure: undefined });
+        } else if (type === "applied") {
+          // Edited while applying: the plan is out of date, but what went wrong isn't.
+          set({ ...state, result });
         }
       }
     },

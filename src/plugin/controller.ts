@@ -1,6 +1,8 @@
 import { generate, type Settings } from "../generator";
-import { applyFile, planFile, type FilePlan, type FilePort } from "../sync/file";
-import type { ToPanel, ToPlugin } from "./messages";
+import { messageOf } from "../sync/apply";
+import { variableKey } from "../sync/desired";
+import { applyFile, planFile, type FilePort } from "../sync/file";
+import type { Preview, ToPanel, ToPlugin } from "./messages";
 import { loadSettings, saveSettings, type DataHost } from "./storage";
 
 /** The parts of Figma the plugin uses, passed in so tests can stand in for them. */
@@ -11,9 +13,10 @@ export type Host = FilePort & {
 };
 
 export function createController(host: Host): { receive: (message: ToPlugin) => Promise<void> } {
-  let preview: { id: number; settings: Settings; plan: FilePlan } | undefined;
-
+  let preview: ({ id: number; settings: Settings } & Preview) | undefined;
   let fonts: FontName[] | undefined;
+  /** Modes Figma's plan doesn't allow. Not worth offering again until the panel reopens. */
+  const refusedModes = new Set<string>();
 
   /** Read again each time the panel opens, since fonts can be installed in between. */
   async function readFonts(): Promise<FontName[]> {
@@ -21,43 +24,56 @@ export function createController(host: Host): { receive: (message: ToPlugin) => 
     return (fonts = available.map(({ fontName }) => fontName));
   }
 
-  const planFor = async (settings: Settings) =>
-    planFile(host, generate(settings), fonts ?? (await readFonts()));
+  async function makePreview(id: number, settings: Settings): Promise<Preview> {
+    const plan = await planFile(host, generate(settings), fonts ?? (await readFonts()));
+    plan.newModes = plan.newModes.filter(
+      ({ collection, mode }) => !refusedModes.has(variableKey(collection, mode)),
+    );
+    const unsaved = JSON.stringify(settings) !== JSON.stringify(loadSettings(host.root));
+    preview = { id, settings, plan, unsaved };
+    return { plan, unsaved };
+  }
+
+  async function apply(id: number, settings: Settings): Promise<void> {
+    try {
+      const { skippedModes, failures } = await applyFile(
+        host,
+        generate(settings),
+        fonts ?? (await readFonts()),
+      );
+      for (const { collection, mode } of skippedModes) refusedModes.add(variableKey(collection, mode));
+      saveSettings(host.root, settings);
+      host.commitUndo();
+      host.post({ type: "applied", id, ...(await makePreview(id, settings)), skippedModes, failures });
+    } catch (error) {
+      // Part of it may be written, so keep it undoable and show what is left.
+      host.commitUndo();
+      const retry = await makePreview(id, settings);
+      host.post({ type: "error", id, message: messageOf(error), retry });
+    }
+  }
 
   async function handle(message: ToPlugin): Promise<void> {
     if (message.type === "ready") {
+      refusedModes.clear();
       host.post({ type: "init", settings: loadSettings(host.root) });
       const families = new Set((await readFonts()).map(({ family }) => family));
       host.post({ type: "fonts", families: [...families].sort((a, b) => a.localeCompare(b)) });
       return;
     }
+    const { id } = message;
     if (message.type === "preview") {
-      const { id, settings } = message;
       preview = undefined;
-      const plan = await planFor(settings);
-      preview = { id, settings, plan };
-      host.post({ type: "preview", id, plan });
+      host.post({ type: "preview", id, ...(await makePreview(id, message.settings)) });
       return;
     }
 
     // Only what the designer has seen can be applied.
-    if (preview?.id !== message.id) return;
-    const { id, settings } = preview;
-    const plan = await planFor(settings);
-    if (JSON.stringify(plan) !== JSON.stringify(preview.plan)) {
-      preview = { id, settings, plan };
-      host.post({ type: "preview", id, plan });
-      return;
-    }
-    const { skippedModes, failures } = await applyFile(
-      host,
-      generate(settings),
-      fonts ?? (await readFonts()),
-    );
-    saveSettings(host.root, settings);
-    host.commitUndo();
-    preview = { id, settings, plan: await planFor(settings) };
-    host.post({ type: "applied", id, plan: preview.plan, skippedModes, failures });
+    if (preview?.id !== id) return;
+    const { settings, plan: seen } = preview;
+    const now = await makePreview(id, settings);
+    if (JSON.stringify(now.plan) !== JSON.stringify(seen)) host.post({ type: "preview", id, ...now });
+    else await apply(id, settings);
   }
 
   // One message at a time, so a preview never reads a half-applied file.
@@ -67,7 +83,8 @@ export function createController(host: Host): { receive: (message: ToPlugin) => 
       queue = queue
         .then(() => handle(message))
         .catch((error: unknown) => {
-          host.post({ type: "error", message: error instanceof Error ? error.message : String(error) });
+          const id = message.type === "ready" ? undefined : message.id;
+          host.post({ type: "error", ...(id !== undefined && { id }), message: messageOf(error) });
         });
       return queue;
     },

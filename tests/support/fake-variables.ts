@@ -3,12 +3,23 @@ import type { VariablesPort } from "../../src/sync/plan";
 type Options = {
   /** Figma's plans cap the modes in a collection; Starter allows one. */
   modeLimit?: number;
+  /** Collections that can't be created. */
+  refuseCollections?: string[];
   /** Names that throw when written, to stand in for an unexpected refusal. */
   refuse?: string[];
 };
 
 const isAlias = (value: VariableValue): value is VariableAlias =>
   typeof value === "object" && "type" in value && value.type === "VARIABLE_ALIAS";
+
+/** Numbers and colour channels come back with 32-bit precision. */
+function asStored(value: VariableValue): VariableValue {
+  if (typeof value === "number") return Math.fround(value);
+  if (typeof value !== "object" || isAlias(value)) return value;
+  return Object.fromEntries(
+    Object.entries(value).map(([channel, amount]) => [channel, Math.fround(amount)]),
+  ) as unknown as RGBA;
+}
 
 /**
  * Stands in for figma.variables, with the rules that could trip up a sync:
@@ -33,6 +44,7 @@ export class FakeVariables implements VariablesPort {
   getLocalVariablesAsync = async () => [...this.variables];
 
   createVariableCollection = (name: string): VariableCollection => {
+    if (this.options.refuseCollections?.includes(name)) throw new Error("in create: refused");
     this.writes++;
     const modes = [{ modeId: this.id("mode"), name: "Mode 1" }];
     const collection = {
@@ -41,6 +53,7 @@ export class FakeVariables implements VariablesPort {
       remote: false,
       isExtension: false,
       modes,
+      defaultModeId: modes[0]!.modeId,
       renameMode: (modeId: string, newName: string) => {
         this.writes++;
         const mode = modes.find((m) => m.modeId === modeId);
@@ -108,7 +121,7 @@ export class FakeVariables implements VariablesPort {
         }
         this.checkType(resolvedType, value);
         write();
-        valuesByMode[modeId] = value;
+        valuesByMode[modeId] = asStored(value);
       },
     } as unknown as Variable;
     this.variables.push(variable);

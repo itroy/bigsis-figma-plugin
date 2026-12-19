@@ -1,5 +1,4 @@
-import { DEFAULT_SETTINGS, SettingError, type Settings } from "../generator";
-import { validateSettings } from "../generator/settings";
+import { DEFAULT_SETTINGS, generate, SettingError, type Settings } from "../generator";
 
 export type DataHost = Pick<DocumentNode, "getSharedPluginData" | "setSharedPluginData">;
 
@@ -33,7 +32,8 @@ export function loadSettings(root: DataHost): Settings {
   // Each pass resets the one setting the error names, e.g. "viewports.Mobile".
   for (;;) {
     try {
-      validateSettings(settings);
+      // Generating is the only full check: some widths are too narrow for their grid.
+      generate(settings);
       return settings;
     } catch (error) {
       if (!(error instanceof SettingError)) throw error;

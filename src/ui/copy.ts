@@ -46,6 +46,7 @@ export const copy = {
   // Headings in the change preview
   newModes: "TODO-TROY modes that will be added",
   conflicts: "TODO-TROY left alone: the name is taken by another type of variable",
+  aliasConflicts: "TODO-TROY left alone: they use one of those variables",
   scopes: "TODO-TROY where Figma offers it",
   description: "TODO-TROY description",
   close: "TODO-TROY close",

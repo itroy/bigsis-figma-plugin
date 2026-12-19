@@ -102,6 +102,67 @@ test("a missing weight leaves that style as it looks, and blocks nothing else", 
   expect(boundTo(variables, text.find("Display")).fontFamily).toBe("font/family/display");
 });
 
+test("a style left unchanged also keeps its size and line height", async () => {
+  const { variables, text, apply } = newFile();
+  await apply();
+  const { fontSize, lineHeight } = text.find("Display");
+  await apply({ ...withDisplay("Regular Only"), baseline: 48 });
+  expect(text.find("Display")).toMatchObject({ fontSize, lineHeight });
+  expect(text.find("Body/MD").fontSize).toBe(32);
+  await apply({ ...withDisplay("Roboto"), baseline: 48 });
+  expect(text.find("Display").fontSize).toBe(fontSize * 2);
+  expect(boundTo(variables, text.find("Display")).fontSize).toBe("font/size/6xl");
+});
+
+test("whole families are loaded, for layers that use other weights", async () => {
+  const { text, apply } = newFile();
+  text.fonts.push({ family: "Inter", style: "Italic" }, { family: "Roboto", style: "Italic" });
+  await apply();
+  await apply(withDisplay("Roboto"));
+  expect(text.isLoaded({ family: "Inter", style: "Italic" })).toBe(true);
+  expect(text.isLoaded({ family: "Roboto", style: "Italic" })).toBe(true);
+});
+
+test("after reopening, a style can still be let go of its old font", async () => {
+  const { text, apply } = newFile();
+  await apply(withDisplay("Roboto"));
+  text.reopen();
+  expect((await apply(withDisplay("Regular Only"))).failures).toEqual([]);
+  expect(text.find("Display").fontName).toEqual({ family: "Roboto", style: "Bold" });
+});
+
+test("a font that won't load is reported, and that style keeps its look", async () => {
+  const { text, apply } = newFile();
+  await apply();
+  text.broken = ["Roboto/Bold"];
+  const { failures } = await apply(withDisplay("Roboto"));
+  expect(failures.map(({ name }) => name)).toEqual(["Display", "Heading/XL"]);
+  expect(text.find("Display").fontName).toEqual({ family: "Inter", style: "Bold" });
+  expect(text.find("Heading/LG").fontName).toEqual({ family: "Roboto", style: "Medium" });
+});
+
+test("the first of two styles with our name is ours", async () => {
+  const { text, plan, apply } = newFile();
+  await apply();
+  text.createTextStyle().name = "Display";
+  text.writes = 0;
+  expect((await plan()).textStyles.unchanged).toBe(12);
+  await apply();
+  expect(text.writes).toBe(0);
+});
+
+test("a style that lost only its weight binding gets it back", async () => {
+  const { variables, text, plan, apply } = newFile();
+  await apply();
+  text.find("Display").setBoundVariable("fontStyle", null);
+  expect((await plan()).textStyles.changed).toEqual([{ name: "Display", fields: ["weight"] }]);
+  expect((await apply()).failures).toEqual([]);
+  expect(boundTo(variables, text.find("Display"))).toMatchObject({
+    fontFamily: "font/family/display",
+    fontStyle: "font/weight/bold",
+  });
+});
+
 test("a style that was never created isn't created with the wrong weight", async () => {
   const { text, apply, plan } = newFile();
   await apply(withDisplay("Regular Only"));

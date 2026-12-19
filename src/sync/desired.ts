@@ -156,7 +156,7 @@ export function desiredTextStyles({ primitives, textStyles }: TokenSet): Desired
     const key = (alias: string) => variableKey("Primitives", variableName(read(alias).path));
     return {
       name: style.name,
-      role: read(style.fontFamily).path.split(".").at(-1) as FontRole,
+      role: read(style.fontFamily).path.split(".").pop() as FontRole,
       ...(style.description && { description: style.description }),
       textCase: style.textCase,
       family: read(style.fontFamily).value,

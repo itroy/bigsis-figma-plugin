@@ -42,3 +42,11 @@ test("only the broken parts go back to their defaults", () => {
     viewports: { ...DEFAULT_SETTINGS.viewports, Mobile: 393 },
   });
 });
+
+test("a saved width too narrow for its grid goes back to its default", () => {
+  const settings = { ...custom, viewports: { ...custom.viewports, Mobile: 10, Wide: 2560 } };
+  expect(loadSettings(fakeRoot(JSON.stringify({ version: 1, settings })))).toEqual({
+    ...custom,
+    viewports: { ...custom.viewports, Wide: 2560 },
+  });
+});

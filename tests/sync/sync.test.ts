@@ -2,7 +2,7 @@ import { expect, test } from "vitest";
 import { DEFAULT_SETTINGS, generate, type Settings } from "../../src/generator";
 import { applySync } from "../../src/sync/apply";
 import { desiredCollections } from "../../src/sync/desired";
-import { hasChanges, planSync } from "../../src/sync/plan";
+import { hasChanges, planSync, sameValue } from "../../src/sync/plan";
 import { FakeVariables } from "../support/fake-variables";
 
 const desired = (change: Partial<Settings> = {}) =>
@@ -174,4 +174,84 @@ test("a write that fails is reported and the rest go through", async () => {
     { collection: "Primitives", name: "space/4", message: "in set: refused" },
   ]);
   expect(api.value("Primitives", "space/5", "Value")).toBe(20);
+});
+
+test("a single-mode collection keeps its mode's name, whatever it is", async () => {
+  const api = new FakeVariables();
+  const primitives = api.createVariableCollection("Primitives");
+  await applySync(api, desired());
+  expect(primitives.modes.map((mode) => mode.name)).toEqual(["Mode 1"]);
+});
+
+test("with extra modes added, the first mode of a renamed collection still gets the values", async () => {
+  const { api } = await applied();
+  const primitives = api.collections[0]!;
+  primitives.renameMode(primitives.modes[0]!.modeId, "Default");
+  primitives.addMode("Compact");
+  const next = desired({ brandColour: "#4A63F0" });
+  expect((await planSync(api, next)).changed).toHaveLength(11);
+  await applySync(api, next);
+  expect(primitives.modes.map((mode) => mode.name)).toEqual(["Default", "Compact"]);
+  expect(hasChanges(await planSync(api, next))).toBe(false);
+});
+
+test("naming the first mode of an untouched collection is part of the plan", async () => {
+  const api = new FakeVariables();
+  const semantic = api.createVariableCollection("Semantic");
+  const { newModes } = await planSync(api, desired());
+  expect(newModes).toEqual([
+    { collection: "Semantic", mode: "Light" },
+    { collection: "Semantic", mode: "Dark" },
+  ]);
+  await applySync(api, desired());
+  expect(semantic.modes.map((mode) => mode.name)).toEqual(["Light", "Dark"]);
+});
+
+test("a designer's own single mode is never taken over, nor filled with blanks", async () => {
+  const api = new FakeVariables({ modeLimit: 1 });
+  const semantic = api.createVariableCollection("Semantic");
+  semantic.renameMode(semantic.modes[0]!.modeId, "Day");
+  const { skippedModes } = await applySync(api, desired());
+  expect(skippedModes).toContainEqual({ collection: "Semantic", mode: "Light" });
+  expect(semantic.modes.map((mode) => mode.name)).toEqual(["Day"]);
+  expect(api.variables.some((v) => v.variableCollectionId === semantic.id)).toBe(false);
+});
+
+test("a mode that fails for another reason is a failure, not a plan limit", async () => {
+  const api = new FakeVariables();
+  const semantic = api.createVariableCollection("Semantic");
+  semantic.addMode = () => {
+    throw new Error("in addMode: no edit access");
+  };
+  const { skippedModes, failures } = await applySync(api, desired());
+  expect(skippedModes).toEqual([]);
+  expect(failures[0]).toEqual({
+    collection: "Semantic",
+    name: "Semantic/Dark",
+    message: "in addMode: no edit access",
+  });
+});
+
+test("a collection that can't be created is named, and the others are written", async () => {
+  const api = new FakeVariables({ refuseCollections: ["Grid"] });
+  const { failures } = await applySync(api, desired());
+  expect(failures).toEqual([{ collection: "Grid", name: "Grid", message: "in create: refused" }]);
+  expect(api.value("Primitives", "space/4", "Value")).toBe(16);
+});
+
+test("extended collections and second collections with our name are ignored", async () => {
+  const { api } = await applied();
+  const twin = api.createVariableCollection("Primitives");
+  const extended = { ...api.collections[0]!, id: "extended", isExtension: true };
+  api.collections.unshift(extended as VariableCollection);
+  api.writes = 0;
+  expect(hasChanges(await planSync(api, desired()))).toBe(false);
+  await applySync(api, desired());
+  expect(api.writes).toBe(0);
+  expect(api.variables.some((v) => v.variableCollectionId === twin.id)).toBe(false);
+});
+
+test("a tiny rounding error in a number is not a change", () => {
+  expect(sameValue(Math.fround(16.3), 16.3, new Map())).toBe(true);
+  expect(sameValue(16.5, 16.3, new Map())).toBe(false);
 });

@@ -62,7 +62,7 @@ test("quick edits make one preview, and Apply waits for it", async () => {
 
 test("an old preview is ignored", async () => {
   const { session } = await open();
-  const old: ToPanel = { type: "preview", id: 1, plan: session.state.plan! };
+  const old: ToPanel = { type: "preview", id: 1, plan: session.state.plan!, unsaved: false };
   session.edit({ baseline: 18 });
   session.receive(old);
   expect(session.canApply()).toBe(false);
@@ -152,4 +152,66 @@ test("text styles count as new, and a missing weight doesn't hold Apply back", a
   await settle();
   expect(session.state.plan!.textStyles.missing[0]).toMatchObject({ name: "Display", weight: "Bold" });
   expect(session.canApply()).toBe(false);
+});
+
+test("on a plan with one mode, Apply finishes, and a hidden mode's width can still be saved", async () => {
+  const { session, settle } = await open(new FakeVariables({ modeLimit: 1 }));
+  session.apply();
+  await settle();
+  expect(session.state.result?.skippedModes).toHaveLength(4);
+  expect(countChanges(session.state.plan!).created).toBe(0);
+  expect(session.canApply()).toBe(false);
+
+  session.edit({ viewports: { ...DEFAULT_SETTINGS.viewports, Wide: 2560 } });
+  await settle();
+  expect(session.canApply()).toBe(true);
+  session.apply();
+  await settle();
+  expect(session.canApply()).toBe(false);
+});
+
+test("an error about an older edit doesn't block the current one", async () => {
+  const { session, settle } = await open();
+  session.edit({ baseline: 30 });
+  session.receive({ type: "error", id: 1, message: "file was busy" });
+  await settle();
+  expect(session.state.failure).toBeUndefined();
+  expect(session.canApply()).toBe(true);
+});
+
+test("after a failed Apply the panel shows what is left, and Apply tries again", async () => {
+  const { session, settle, variables } = await open();
+  const read = variables.getLocalVariablesAsync;
+  let reads = 0;
+  // The fourth read comes after the preview was checked, so in the middle of applying.
+  variables.getLocalVariablesAsync = async () => {
+    if (++reads === 4) throw new Error("file is busy");
+    return read();
+  };
+  session.apply();
+  await settle();
+  expect(session.state.failure).toBe("file is busy");
+  expect(session.canApply()).toBe(true);
+  session.apply();
+  await settle();
+  expect(session.state.failure).toBeUndefined();
+  expect(session.canApply()).toBe(false);
+  expect(variables.value("Primitives", "space/6", "Value")).toBe(24);
+});
+
+test("an edit made while applying doesn't hide what went wrong", async () => {
+  const { session, settle } = await open(new FakeVariables({ refuse: ["space/4"] }));
+  session.apply();
+  session.edit({ brandColour: "#4A63F0" });
+  await settle();
+  expect(session.state.result?.failures).toMatchObject([{ name: "space/4" }]);
+  expect(session.state.settings?.brandColour).toBe("#4A63F0");
+  expect(session.canApply()).toBe(true);
+});
+
+test("an ordinary preview doesn't say the file changed", async () => {
+  const { session, settle } = await open();
+  session.edit({ baseline: 30 });
+  await settle();
+  expect(session.state.fileChanged).toBeFalsy();
 });

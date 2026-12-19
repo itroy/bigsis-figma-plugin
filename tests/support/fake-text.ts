@@ -38,11 +38,22 @@ export class FakeText implements TextPort {
   listAvailableFontsAsync = async () => this.fonts.map((fontName) => ({ fontName }));
   getLocalTextStylesAsync = async () => [...this.styles];
 
-  loadFontAsync = async (font: FontName) => {
-    const found = this.fonts.some(({ family, style }) => family === font.family && style === font.style);
-    if (!found) throw new Error(`in loadFontAsync: no font ${font.family} ${font.style}`);
-    this.loaded.add(`${font.family}/${font.style}`);
+  /** Fonts that are listed but won't load, as "Family/Style". */
+  broken: string[] = [];
+
+  loadFontAsync = async (font: FontNameInput) => {
+    const found = this.fonts.filter(
+      ({ family, style }) => family === font.family && (!font.style || style === font.style),
+    );
+    const names = found.map(({ family, style }) => `${family}/${style}`);
+    if (!names.length || names.some((name) => this.broken.includes(name))) {
+      throw new Error(`in loadFontAsync: could not load ${font.family}`);
+    }
+    for (const name of names) this.loaded.add(name);
   };
+  /** Fonts are only loaded while the plugin is open. */
+  reopen = () => this.loaded.clear();
+  isLoaded = ({ family, style }: FontName) => this.loaded.has(`${family}/${style}`);
 
   createTextStyle = (): TextStyle => {
     const { variables, loaded } = this;
@@ -147,6 +158,7 @@ export class FakeText implements TextPort {
         if (variable && variable.resolvedType !== FIELD_TYPES[field]) {
           throw new Error(`in setBoundVariable: ${field} needs ${FIELD_TYPES[field]}`);
         }
+        needFont(fontName());
         const before = { font: fontName(), size: style.fontSize, line: style.lineHeight };
         write();
         if (variable) {

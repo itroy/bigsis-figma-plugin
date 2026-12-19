@@ -84,12 +84,13 @@ export const viewports: MakeSection = (session) => {
   return {
     node: el("section", { class: "section stack loose" }, ...rows.map((row) => row.node)),
     update({ settings, output, error }) {
-      if (!settings || !output) return;
+      if (!settings) return;
       for (const row of rows) {
         const width = settings.viewports[row.mode];
         setValue(row.input, Number.isNaN(width) ? "" : String(width));
         row.menu.value = row.presets.some((preset) => preset.width === width) ? String(width) : "";
         row.error.update(error);
+        if (!output) continue;
         const layout = output.layouts[row.mode];
         row.grid.replaceChildren(...drawGrid(layout));
         row.figures.replaceChildren(

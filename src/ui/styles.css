@@ -569,6 +569,15 @@ legend {
   cursor: pointer;
 }
 
+.summary:disabled {
+  color: inherit;
+  cursor: default;
+}
+
+.summary:disabled .chevron {
+  opacity: 0.3;
+}
+
 .summary-text {
   display: grid;
   min-width: 0;

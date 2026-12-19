@@ -87,13 +87,13 @@ test("modes the file's plan doesn't allow are passed on", async () => {
 });
 
 test("an unexpected error reaches the panel, and the next request still works", async () => {
-  const { receive, posted, variables, root } = open();
+  const { receive, posted, variables, root, undoSteps } = open();
   const read = variables.getLocalVariablesAsync;
   variables.getLocalVariablesAsync = async () => {
     throw new Error("file is busy");
   };
   await receive({ type: "preview", id: 1, settings: blue });
-  expect(posted.at(-1)).toEqual({ type: "error", message: "file is busy" });
+  expect(posted.at(-1)).toEqual({ type: "error", id: 1, message: "file is busy" });
 
   variables.getLocalVariablesAsync = read;
   root.setSharedPluginData = () => {
@@ -101,7 +101,14 @@ test("an unexpected error reaches the panel, and the next request still works", 
   };
   await receive({ type: "preview", id: 2, settings: blue });
   await receive({ type: "apply", id: 2 });
-  expect(posted.at(-1)).toEqual({ type: "error", message: "cannot save" });
+  // Much was written, so it can be undone, and the plan shows what is left.
+  expect(posted.at(-1)).toMatchObject({
+    type: "error",
+    id: 2,
+    message: "cannot save",
+    retry: { plan: { created: [] }, unsaved: true },
+  });
+  expect(undoSteps()).toBe(1);
   expect(variables.value("Primitives", "space/6", "Value")).toBe(24);
 });
 
@@ -135,4 +142,14 @@ test("a text style edited since the preview brings back a new preview", async ()
   await receive({ type: "apply", id: 1 });
   expect(posted.at(-1)).toMatchObject({ type: "preview" });
   expect(text.writes).toBe(0);
+});
+
+test("modes that were refused are offered again when the panel reopens", async () => {
+  const { receive, posted } = open(new FakeVariables({ modeLimit: 1 }));
+  await receive({ type: "preview", id: 1, settings: blue });
+  await receive({ type: "apply", id: 1 });
+  expect(posted.at(-1)).toMatchObject({ plan: { newModes: [] } });
+  await receive({ type: "ready" });
+  await receive({ type: "preview", id: 1, settings: blue });
+  expect(posted.at(-1)).toMatchObject({ plan: { newModes: [{ mode: "Dark" }, {}, {}, {}] } });
 });

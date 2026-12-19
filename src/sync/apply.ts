@@ -23,7 +23,7 @@ export type SyncResult = {
   variables: ReadonlyMap<string, Variable>;
 };
 
-const messageOf = (error: unknown): string => (error instanceof Error ? error.message : String(error));
+export const messageOf = (error: unknown): string => (error instanceof Error ? error.message : String(error));
 
 /** Writes only what differs. Creates and updates; never deletes. */
 export async function applySync(
@@ -41,17 +41,32 @@ export async function applySync(
 
   // Every variable has to exist before aliases can point at it.
   for (const { name, modes, variables: wantedVariables } of desired) {
-    const collection = file.collections.get(name) ?? api.createVariableCollection(name);
-    const { modeIds, renameFirst } = matchModes(collection, modes);
-    if (renameFirst) collection.renameMode(modeIds.get(modes[0]!)!, modes[0]!);
+    const existing = file.collections.get(name);
+    let collection: VariableCollection;
+    try {
+      collection = existing ?? api.createVariableCollection(name);
+    } catch (error) {
+      failures.push({ collection: name, name, message: messageOf(error) });
+      continue;
+    }
+    const { modeIds, renameFirst } = matchModes(collection, modes, !existing);
+    try {
+      if (renameFirst) collection.renameMode(modeIds.get(modes[0]!)!, modes[0]!);
+    } catch (error) {
+      failures.push({ collection: name, name: `${name}/${modes[0]}`, message: messageOf(error) });
+    }
     for (const mode of modes) {
       if (modeIds.has(mode)) continue;
       try {
         modeIds.set(mode, collection.addMode(mode));
-      } catch {
-        skippedModes.push({ collection: name, mode });
+      } catch (error) {
+        // Figma's wording for a file whose plan allows no more modes.
+        if (/limited to/i.test(messageOf(error))) skippedModes.push({ collection: name, mode });
+        else failures.push({ collection: name, name: `${name}/${mode}`, message: messageOf(error) });
       }
     }
+    // With nowhere to put a value, the variables would be blank.
+    if (modeIds.size === 0) continue;
     for (const wanted of wantedVariables) {
       const key = variableKey(name, wanted.name);
       if (blocked.has(key)) continue;

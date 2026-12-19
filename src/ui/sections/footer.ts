@@ -65,7 +65,13 @@ export const footer: MakeSection = (session) => {
       node.classList.toggle("busy", !!state.busy);
       node.classList.toggle("applied", !!state.result && !state.result.failures.length);
       summary.textContent = summaryText(state);
-      toggle.disabled = !state.plan;
+      const { plan } = state;
+      const empty = !plan || (!Object.values(countChanges(plan)).some(Boolean) && !plan.conflicts.length);
+      toggle.disabled = empty;
+      if (empty) {
+        document.body.classList.remove("showing-changes");
+        toggle.setAttribute("aria-expanded", "false");
+      }
       apply.disabled = !session.canApply();
       messages.replaceChildren(...notices(state));
     },

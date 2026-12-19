@@ -90,6 +90,8 @@ export function fontPicker(id: string, label: string, pick: (family: string) => 
     const changed = family !== chosen;
     chosen = family;
     close();
+    // Typing again starts a new search.
+    if (document.activeElement === input) input.select();
     if (changed) pick(family);
   }
 
@@ -104,7 +106,7 @@ export function fontPicker(id: string, label: string, pick: (family: string) => 
       event.preventDefault();
       const family = matches[active];
       if (family) choose(family);
-    } else if (key === "Escape" && !list.hidden) {
+    } else if (key === "Escape" && (!list.hidden || input.value !== chosen)) {
       event.preventDefault();
       event.stopPropagation();
       close();

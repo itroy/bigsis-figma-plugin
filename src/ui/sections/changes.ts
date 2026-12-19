@@ -70,19 +70,23 @@ function contents(plan: FilePlan): HTMLElement[] {
     ),
   );
   const created = [
+    ...plan.newModes.map(({ collection, mode }) => ({
+      collection: copy.newModes,
+      name: `${collection}/${mode}`,
+    })),
     ...textStyles.created.map((name) => ({ collection: copy.textStyles, name })),
     ...plan.created,
   ];
-  const modes = plan.newModes.map(({ collection, mode }) =>
-    el("li", { class: "change" }, variableName(`${collection}/${mode}`)),
-  );
-  const conflicts = plan.conflicts.map(({ name }) => el("li", { class: "change" }, variableName(name)));
+  const conflicts = (wanted: "type" | "alias") =>
+    plan.conflicts
+      .filter(({ reason }) => reason === wanted)
+      .map(({ name }) => el("li", { class: "change" }, variableName(name)));
   return [
     group(copy.valuesChange(changed.length + changedStyles.length), [...changed, ...changedStyles], true),
     group(copy.new(created.length), byCollection(created), true),
-    group(copy.newModes, modes, true),
     group(copy.noLongerUsed(plan.unused.length), byCollection(plan.unused), true),
-    group(copy.conflicts, conflicts, true),
+    group(copy.conflicts, conflicts("type"), true),
+    group(copy.aliasConflicts, conflicts("alias"), true),
   ].filter((node) => node !== undefined);
 }
 
