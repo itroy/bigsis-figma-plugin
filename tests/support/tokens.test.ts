@@ -31,3 +31,8 @@ test("chains and derived paths resolve", () => {
   const m = flattenTokens({ a: t("{b}"), b: t(1), c: t("{d}") });
   expect(checkAliases(m, m, new Set(["d"]))).toEqual([]);
 });
+
+test.each(["{b", "b}", "{}"])("a malformed alias %s is reported, even inside a composite value", (bad) => {
+  const m = flattenTokens({ a: t({ color: bad }), b: t(1) });
+  expect(checkAliases(m, m)).toEqual([`a: malformed alias "${bad}"`]);
+});

@@ -2,6 +2,8 @@ export type Token = { $value: unknown; $type: string; $description?: string };
 /** Keyed by dotted path, e.g. "color.brand.primary.500". */
 export type TokenMap = ReadonlyMap<string, Token>;
 
+const ALIAS = /\{([^{}]+)\}/g;
+
 const isObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null;
 
@@ -23,9 +25,15 @@ export function flattenTokens(tree: object): TokenMap {
 /** Paths inside {…}, at any depth of a composite value. */
 export function findAliases(value: unknown): string[] {
   if (typeof value === "string") {
-    return [...value.matchAll(/\{([^{}]+)\}/g)].map((match) => match[1]!);
+    return [...value.matchAll(ALIAS)].map((match) => match[1]!);
   }
   return isObject(value) ? Object.values(value).flatMap(findAliases) : [];
+}
+
+/** Strings with a brace left over once complete aliases are removed. */
+function findMalformed(value: unknown): string[] {
+  if (typeof value === "string") return /[{}]/.test(value.replace(ALIAS, "")) ? [value] : [];
+  return isObject(value) ? Object.values(value).flatMap(findMalformed) : [];
 }
 
 /**
@@ -47,5 +55,8 @@ export function checkAliases(
       if (!target) return [`${trail[0]}: alias {${alias}} does not exist`];
       return follow(target.$value, [...trail, alias]);
     });
-  return [...tokens].flatMap(([path, token]) => follow(token.$value, [path]));
+  return [...tokens].flatMap(([path, token]) => [
+    ...findMalformed(token.$value).map((value) => `${path}: malformed alias "${value}"`),
+    ...follow(token.$value, [path]),
+  ]);
 }
