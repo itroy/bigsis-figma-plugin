@@ -234,7 +234,7 @@ Settings saved inside the Figma file (plugin data on the document)
 
 ### 7. Relinking pasted frames
 
-**Status:** proposed 2026-12-19, waiting for Troy's approval.
+**Status:** approved 2026-12-19. The test at the end of this section comes first.
 
 Figma links a layer to a variable by a hidden ID, not by name. A frame pasted
 from another file stays linked to that file's variables, even when this file has
@@ -301,7 +301,6 @@ it, and it can't be tested outside Figma.
 
 ## Open items for Troy
 
-- Approve section 7 (Relinking pasted frames).
 - Approve the preset list and widths once they've been checked.
 - All user-facing copy (panel labels, messages, README). Builders use
   `TODO-TROY` placeholders.
