@@ -66,7 +66,7 @@ test("the narrowest workable viewport has 1px columns; one less names the settin
   expect(() => generateGrid("Desktop", 923, core)).toThrow(
     expect.objectContaining({
       setting: "viewports.Desktop",
-      message: expect.stringContaining("924"),
+      minimum: 924,
     }),
   );
 });

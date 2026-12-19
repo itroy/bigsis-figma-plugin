@@ -31,6 +31,7 @@ export function layoutGrid(
     throw new SettingError(
       `viewports.${mode}`,
       `${viewport} is too narrow; the margins and gutters need at least ${narrowest}`,
+      narrowest,
     );
   }
   const used = columns * column + gutters;

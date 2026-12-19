@@ -37,3 +37,13 @@ test.each([
   expect(run).toThrow(SettingError);
   expect(run).toThrow(expect.objectContaining({ setting }));
 });
+
+test.each([
+  ["brandColour", { brandColour: undefined }],
+  ["baseline", { baseline: "24" }],
+  ["fonts.display", { fonts: undefined }],
+  ["fonts.mono", { fonts: { display: "Inter", body: "Inter" } }],
+  ["viewports.Mobile", { viewports: null }],
+])("a missing %s is named, not a TypeError (%j)", (setting, change) => {
+  expect(() => validateSettings(withSetting(change))).toThrow(expect.objectContaining({ setting }));
+});

@@ -19,10 +19,12 @@ beforeAll(async () => {
 
 afterAll(() => rm(outDir, { recursive: true, force: true }));
 
-test("code.js opens the panel with the built HTML", () => {
+test("code.js opens the panel with the built HTML and listens to it", () => {
   const showUI = vi.fn();
-  vm.runInNewContext(code, { __html__: "<panel>", figma: { showUI } });
-  expect(showUI).toHaveBeenCalledWith("<panel>", { width: 360, height: 640 });
+  const ui: { onmessage?: unknown } = {};
+  vm.runInNewContext(code, { __html__: "<panel>", figma: { showUI, ui, variables: {}, root: {} } });
+  expect(showUI).toHaveBeenCalledWith("<panel>", { width: 380, height: 720, themeColors: true });
+  expect(ui.onmessage).toBeTypeOf("function");
 });
 
 test("ui.html shows the panel heading and nothing else", () => {

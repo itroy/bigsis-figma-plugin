@@ -5,10 +5,10 @@ export type Baseline = (typeof BASELINES)[number];
 
 export type Settings = {
   /** The `primary` slot, as #RRGGBB. */
-  brandColour: string;
-  baseline: Baseline;
-  fonts: { display: string; body: string; mono: string };
-  viewports: Record<GridMode, number>;
+  readonly brandColour: string;
+  readonly baseline: Baseline;
+  readonly fonts: { readonly display: string; readonly body: string; readonly mono: string };
+  readonly viewports: Readonly<Record<GridMode, number>>;
 };
 
 const family = (role: string) => String(seed.core.get(`font.family.${role}`)!.$value);
@@ -30,16 +30,22 @@ export const DEFAULT_SETTINGS: Settings = {
 /** `setting` is the path to the bad setting. The message is for developers, not the panel. */
 export class SettingError extends Error {
   readonly setting: string;
+  /** The smallest value that would work, when there is one. */
+  readonly minimum?: number;
 
-  constructor(setting: string, problem: string) {
+  constructor(setting: string, problem: string, minimum?: number) {
     super(`${setting}: ${problem}`);
     this.name = "SettingError";
     this.setting = setting;
+    if (minimum !== undefined) this.minimum = minimum;
   }
 }
 
+/** Also copes with missing parts, since saved settings aren't type-checked. */
 export function validateSettings(settings: Settings): void {
-  const { brandColour, baseline, fonts, viewports } = settings;
+  const { brandColour, baseline } = settings;
+  const fonts: Partial<Settings["fonts"]> = settings.fonts ?? {};
+  const viewports: Partial<Settings["viewports"]> = settings.viewports ?? {};
   if (!/^#[0-9a-f]{6}$/i.test(brandColour)) {
     throw new SettingError("brandColour", `"${brandColour}" is not a #RRGGBB colour`);
   }
@@ -47,11 +53,14 @@ export function validateSettings(settings: Settings): void {
     throw new SettingError("baseline", `${baseline} is not one of ${BASELINES.join(", ")}`);
   }
   for (const role of ["display", "body", "mono"] as const) {
-    if (!fonts[role].trim()) throw new SettingError(`fonts.${role}`, "no font family given");
+    const name = fonts[role];
+    if (typeof name !== "string" || !name.trim()) {
+      throw new SettingError(`fonts.${role}`, "no font family given");
+    }
   }
   for (const mode of GRID_MODES) {
     const width = viewports[mode];
-    if (!Number.isInteger(width) || width <= 0) {
+    if (!Number.isInteger(width) || Number(width) <= 0) {
       throw new SettingError(`viewports.${mode}`, `${width} is not a whole number above 0`);
     }
   }
