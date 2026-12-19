@@ -1,0 +1,39 @@
+import { expect, test } from "vitest";
+import {
+  DEFAULT_SETTINGS,
+  SettingError,
+  validateSettings,
+  type Settings,
+} from "../../src/generator/settings";
+
+const withSetting = (change: object) => ({ ...DEFAULT_SETTINGS, ...change }) as Settings;
+const { fonts, viewports } = DEFAULT_SETTINGS;
+
+test("defaults match the spec's panel settings table", () => {
+  expect(DEFAULT_SETTINGS).toEqual({
+    brandColour: "#9D48C3",
+    baseline: 24,
+    fonts: { display: "Inter", body: "Inter", mono: "JetBrains Mono" },
+    viewports: { Mobile: 412, Tablet: 768, Desktop: 1440, Wide: 1920 },
+  });
+  expect(() => validateSettings(DEFAULT_SETTINGS)).not.toThrow();
+});
+
+test("a lowercase brand colour is accepted", () => {
+  expect(() => validateSettings(withSetting({ brandColour: "#9d48c3" }))).not.toThrow();
+});
+
+test.each([
+  ["brandColour", { brandColour: "#FFF" }],
+  ["brandColour", { brandColour: "9D48C3" }],
+  ["brandColour", { brandColour: "" }],
+  ["baseline", { baseline: 20 }],
+  ["fonts.body", { fonts: { ...fonts, body: "  " } }],
+  ["viewports.Tablet", { viewports: { ...viewports, Tablet: 768.5 } }],
+  ["viewports.Mobile", { viewports: { ...viewports, Mobile: 0 } }],
+  ["viewports.Wide", { viewports: { ...viewports, Wide: NaN } }],
+])("a bad %s is named in the error (%j)", (setting, change) => {
+  const run = () => validateSettings(withSetting(change));
+  expect(run).toThrow(SettingError);
+  expect(run).toThrow(expect.objectContaining({ setting }));
+});

@@ -9,7 +9,7 @@ import tabletJson from "../seed/grid/tablet.json";
 import wideJson from "../seed/grid/wide.json";
 import darkJson from "../seed/semantic/dark.json";
 import lightJson from "../seed/semantic/light.json";
-import { checkAliases, flattenTokens, type TokenMap } from "./support/tokens";
+import { checkAliases, flattenTokens, type TokenMap } from "../src/generator/tokens";
 
 const STEPS = ["50", "100", "200", "300", "400", "500", "600", "700", "800", "900", "950"];
 /** Each slot's chosen colour, and the step it sits at. */
