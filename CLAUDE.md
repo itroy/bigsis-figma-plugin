@@ -24,7 +24,14 @@ change it.
   server.
 
 ## Commands
-- Filled in by the repo setup plan (install, test, build, load in Figma).
+- Install: `pnpm install`
+- Test: `pnpm test` (one file: `pnpm test tests/seed.test.ts`)
+- Type check: `pnpm typecheck`
+- Build: `pnpm build` (writes `dist/code.js` and `dist/ui.html`)
+- Load in Figma: run `pnpm build`, then in the Figma desktop app open a design
+  file and choose Plugins → Development → Import plugin from manifest…, and
+  pick this repo's `manifest.json`. Import once; after later builds, just run
+  the plugin again.
 
 ## Rules
 - Token values live only in the seed files and the generator. The panel and

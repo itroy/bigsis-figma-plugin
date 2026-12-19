@@ -1,0 +1,57 @@
+{
+  "grid": {
+    "columns": {
+      "$value": 8,
+      "$type": "dimension"
+    },
+    "margin": {
+      "$value": "{space.8}",
+      "$type": "spacing"
+    },
+    "gutter": {
+      "$value": "{space.6}",
+      "$type": "spacing"
+    },
+    "viewport": {
+      "$value": 768,
+      "$type": "sizing"
+    },
+    "container-max": {
+      "$value": "{grid.viewport}",
+      "$type": "sizing"
+    },
+    "row": {
+      "$value": "{font.lineHeight.md}",
+      "$type": "spacing"
+    },
+    "span": {
+      "full": {
+        "$value": "{grid.span.8}",
+        "$type": "sizing"
+      },
+      "half": {
+        "$value": "{grid.span.4}",
+        "$type": "sizing"
+      },
+      "third": {
+        "$value": "{grid.span.8}",
+        "$type": "sizing",
+        "$description": "8 columns / 3 = 2.67 - no whole-column target, so this collapses to full width (same as span/full) rather than rounding."
+      },
+      "quarter": {
+        "$value": "{grid.span.2}",
+        "$type": "sizing"
+      },
+      "sixth": {
+        "$value": "{grid.span.8}",
+        "$type": "sizing",
+        "$description": "8 columns / 6 = 1.33 - no whole-column target, so this collapses to full width (same as span/full) rather than rounding."
+      },
+      "twelfth": {
+        "$value": "{grid.span.8}",
+        "$type": "sizing",
+        "$description": "8 columns / 12 = 0.67 - no whole-column target, so this collapses to full width (same as span/full) rather than rounding."
+      }
+    }
+  }
+}
