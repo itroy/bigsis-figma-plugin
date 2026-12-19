@@ -1,0 +1,146 @@
+import type { VariablesPort } from "../../src/sync/plan";
+
+type Options = {
+  /** Figma's plans cap the modes in a collection; Starter allows one. */
+  modeLimit?: number;
+  /** Names that throw when written, to stand in for an unexpected refusal. */
+  refuse?: string[];
+};
+
+const isAlias = (value: VariableValue): value is VariableAlias =>
+  typeof value === "object" && "type" in value && value.type === "VARIABLE_ALIAS";
+
+/**
+ * Stands in for figma.variables, with the rules that could trip up a sync:
+ * unique names, values and aliases that match the type, and a mode limit.
+ */
+export class FakeVariables implements VariablesPort {
+  writes = 0;
+  readonly collections: VariableCollection[] = [];
+  readonly variables: Variable[] = [];
+  private nextId = 1;
+  private options: Options;
+
+  constructor(options: Options = {}) {
+    this.options = options;
+  }
+
+  private id(kind: string): string {
+    return `${kind}:${this.nextId++}`;
+  }
+
+  getLocalVariableCollectionsAsync = async () => [...this.collections];
+  getLocalVariablesAsync = async () => [...this.variables];
+
+  createVariableCollection = (name: string): VariableCollection => {
+    this.writes++;
+    const modes = [{ modeId: this.id("mode"), name: "Mode 1" }];
+    const collection = {
+      id: this.id("collection"),
+      name,
+      remote: false,
+      isExtension: false,
+      modes,
+      renameMode: (modeId: string, newName: string) => {
+        this.writes++;
+        const mode = modes.find((m) => m.modeId === modeId);
+        if (!mode) throw new Error(`in renameMode: no mode ${modeId}`);
+        mode.name = newName;
+      },
+      addMode: (modeName: string) => {
+        const limit = this.options.modeLimit ?? Infinity;
+        if (modes.length >= limit) throw new Error(`in addMode: Limited to ${limit} modes only`);
+        this.writes++;
+        const modeId = this.id("mode");
+        modes.push({ modeId, name: modeName });
+        return modeId;
+      },
+    } as unknown as VariableCollection;
+    this.collections.push(collection);
+    return collection;
+  };
+
+  createVariable = (
+    name: string,
+    collection: VariableCollection | string,
+    resolvedType: VariableResolvedDataType,
+  ): Variable => {
+    if (typeof collection === "string") throw new Error("in createVariable: pass the collection");
+    if (/[.{}]/.test(name)) throw new Error(`in createVariable: invalid variable name ${name}`);
+    if (this.variables.some((v) => v.name === name && v.variableCollectionId === collection.id)) {
+      throw new Error(`in createVariable: duplicate variable name ${name}`);
+    }
+    this.writes++;
+
+    const valuesByMode: Record<string, VariableValue> = {};
+    let scopes: VariableScope[] = ["ALL_SCOPES"];
+    let description = "";
+    const write = () => {
+      if (this.options.refuse?.includes(name)) throw new Error("in set: refused");
+      this.writes++;
+    };
+    const variable = {
+      id: this.id("variable"),
+      name,
+      remote: false,
+      variableCollectionId: collection.id,
+      resolvedType,
+      get valuesByMode() {
+        return { ...valuesByMode };
+      },
+      get scopes() {
+        return [...scopes];
+      },
+      set scopes(next: VariableScope[]) {
+        write();
+        scopes = next;
+      },
+      get description() {
+        return description;
+      },
+      set description(next: string) {
+        write();
+        description = next;
+      },
+      setValueForMode: (modeId: string, value: VariableValue) => {
+        if (!collection.modes.some((mode) => mode.modeId === modeId)) {
+          throw new Error(`in setValueForMode: no mode ${modeId}`);
+        }
+        this.checkType(resolvedType, value);
+        write();
+        valuesByMode[modeId] = value;
+      },
+    } as unknown as Variable;
+    this.variables.push(variable);
+    return variable;
+  };
+
+  createVariableAlias = (variable: Variable): VariableAlias => ({
+    type: "VARIABLE_ALIAS",
+    id: variable.id,
+  });
+
+  private checkType(type: VariableResolvedDataType, value: VariableValue): void {
+    if (isAlias(value)) {
+      const target = this.variables.find((variable) => variable.id === value.id);
+      if (!target) throw new Error("in setValueForMode: alias target does not exist");
+      if (target.resolvedType !== type) throw new Error("in setValueForMode: alias type mismatch");
+      return;
+    }
+    const expected: Record<string, string> = { COLOR: "object", FLOAT: "number", STRING: "string" };
+    if (typeof value !== expected[type]) throw new Error(`in setValueForMode: expected ${type}`);
+  }
+
+  find(collection: string, name: string): Variable {
+    const id = this.collections.find((c) => c.name === collection)?.id;
+    const variable = this.variables.find((v) => v.variableCollectionId === id && v.name === name);
+    if (!variable) throw new Error(`no variable ${collection}/${name}`);
+    return variable;
+  }
+
+  value(collection: string, name: string, mode: string): VariableValue | undefined {
+    const modes = this.collections.find((c) => c.name === collection)?.modes;
+    const modeId = modes?.find((m) => m.name === mode)?.modeId;
+    return modeId ? this.find(collection, name).valuesByMode[modeId] : undefined;
+  }
+}
