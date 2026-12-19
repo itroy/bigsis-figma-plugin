@@ -1,0 +1,40 @@
+import { expect, test } from "vitest";
+import { seed } from "../../src/generator/seed";
+import { textStyles } from "../../src/generator/text-styles";
+import { flattenTokens } from "../../src/generator/tokens";
+
+test("names follow the spec", () => {
+  expect(textStyles(seed.core).map((style) => style.name)).toEqual([
+    "Display",
+    "Heading/XL",
+    "Heading/LG",
+    "Heading/MD",
+    "Heading/SM",
+    "Body/LG",
+    "Body/MD",
+    "Body/SM",
+    "Label/MD",
+    "Label/SM",
+    "Overline",
+    "Code",
+  ]);
+});
+
+test("styles keep aliases and text case", () => {
+  expect(textStyles(seed.core).find((style) => style.name === "Overline")).toEqual({
+    name: "Overline",
+    path: "text.overline",
+    description: "Eyebrows and section markers.",
+    textCase: "UPPER",
+    fontFamily: "{font.family.body}",
+    fontWeight: "{font.weight.medium}",
+    fontSize: "{font.size.2xs}",
+    lineHeight: "{font.lineHeight.2xs}",
+    letterSpacing: "{font.letterSpacing.wider}",
+  });
+});
+
+test("a text token without a style name is named", () => {
+  const odd = flattenTokens({ text: { odd: { $type: "typography", $value: {} } } });
+  expect(() => textStyles(odd)).toThrow("text.odd");
+});
