@@ -1,0 +1,77 @@
+import { GRID_MODES, type GridMode } from "../../generator";
+import type { GridLayout } from "../../generator/grid";
+import { copy } from "../copy";
+import { el, setValue } from "../dom";
+import { errorFor } from "../field";
+import type { MakeSection } from "../section";
+
+/** The grid to scale: margins at the sides, columns and gutters between them. */
+function drawGrid({ viewport, columns, column, gutter, margin }: GridLayout): HTMLElement[] {
+  const percent = (px: number) => `${(px / viewport) * 100}%`;
+  return Array.from({ length: columns }, (_, i) => {
+    const bar = el("span", { class: "grid-column" });
+    bar.style.left = percent(margin + i * (column + gutter));
+    bar.style.width = percent(column);
+    return bar;
+  });
+}
+
+const figure = (value: number, label: string) =>
+  el("span", { class: "figure" }, el("b", {}, String(value)), ` ${label}`);
+
+export const viewports: MakeSection = (session) => {
+  const makeRow = (mode: GridMode) => {
+    const id = `viewport-${mode}`;
+    const input = el("input", {
+      id,
+      class: "input width",
+      type: "text",
+      inputmode: "numeric",
+      maxlength: 5,
+      autocomplete: "off",
+      oninput: () => {
+        const { settings } = session.state;
+        const width = /^\d+$/.test(input.value.trim()) ? Number(input.value) : NaN;
+        if (settings) session.edit({ viewports: { ...settings.viewports, [mode]: width } });
+      },
+    });
+    const error = errorFor(`viewports.${mode}`, input);
+    const grid = el("div", { class: "grid", "aria-hidden": "true" });
+    const figures = el("p", { class: "figures" });
+    const fallback = el("p", { class: "fallback" });
+    const node = el(
+      "div",
+      { class: "viewport" },
+      el("div", { class: "row" }, el("label", { for: id }, copy.viewports[mode]), input),
+      error.node,
+      grid,
+      figures,
+      fallback,
+    );
+    return { mode, input, error, grid, figures, fallback, node };
+  };
+  const rows = GRID_MODES.map(makeRow);
+
+  return {
+    node: el("section", { class: "section stack loose" }, ...rows.map((row) => row.node)),
+    update({ settings, output, error }) {
+      if (!settings || !output) return;
+      for (const row of rows) {
+        const width = settings.viewports[row.mode];
+        setValue(row.input, Number.isNaN(width) ? "" : String(width));
+        row.error.update(error);
+        const layout = output.layouts[row.mode];
+        row.grid.replaceChildren(...drawGrid(layout));
+        row.figures.replaceChildren(
+          figure(layout.column, copy.columnWidth),
+          figure(layout.margin, copy.margin),
+        );
+        const fractions = output.fallbacks
+          .filter(({ mode }) => mode === row.mode)
+          .map(({ fraction }) => fraction);
+        row.fallback.hidden = fractions.length === 0;
+        row.fallback.textContent = `${fractions.join(", ")} → ${copy.fullWidth}`;
+      }
+    },
+  };
+};

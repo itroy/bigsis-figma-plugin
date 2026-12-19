@@ -7,7 +7,7 @@ import { validateSettings, type Settings } from "./settings";
 import { textStyles, type TextStyle } from "./text-styles";
 import type { Token, TokenMap } from "./tokens";
 
-export { GRID_MODES } from "./seed";
+export { GRID_MODES, type GridMode } from "./seed";
 export { BASELINES, DEFAULT_SETTINGS, SettingError, type Settings } from "./settings";
 
 /** Keyed by token path. Aliases stay as "{path}" strings. */
