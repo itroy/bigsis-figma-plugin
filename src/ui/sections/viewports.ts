@@ -3,6 +3,7 @@ import type { GridLayout } from "../../generator/grid";
 import { copy } from "../copy";
 import { el, setValue } from "../dom";
 import { errorFor } from "../field";
+import { presetsFor, type Preset } from "../presets";
 import type { MakeSection } from "../section";
 
 /** The grid to scale: margins at the sides, columns and gutters between them. */
@@ -19,12 +20,19 @@ function drawGrid({ viewport, columns, column, gutter, margin }: GridLayout): HT
 const figure = (value: number, label: string) =>
   el("span", { class: "figure" }, el("b", {}, String(value)), ` ${label}`);
 
+/** The width itself shows in the field beside the menu. */
+function optionText({ width, name }: Preset, isDefault: boolean): string {
+  const text = name ?? String(width);
+  return isDefault ? `${text} (${copy.default})` : text;
+}
+
 export const viewports: MakeSection = (session) => {
   const makeRow = (mode: GridMode) => {
     const id = `viewport-${mode}`;
     const input = el("input", {
       id,
       class: "input width",
+      "aria-label": `${copy.viewports[mode]} – ${copy.customWidth}`,
       type: "text",
       inputmode: "numeric",
       maxlength: 5,
@@ -35,6 +43,27 @@ export const viewports: MakeSection = (session) => {
         if (settings) session.edit({ viewports: { ...settings.viewports, [mode]: width } });
       },
     });
+    const presets = presetsFor(mode);
+    const menu = el(
+      "select",
+      {
+        id: `preset-${mode}`,
+        class: "input menu",
+        onchange: () => {
+          const { settings } = session.state;
+          if (menu.value === "") {
+            input.focus();
+            input.select();
+          } else if (settings) {
+            session.edit({ viewports: { ...settings.viewports, [mode]: Number(menu.value) } });
+          }
+        },
+      },
+      ...presets.map((preset, i) =>
+        el("option", { value: preset.width }, optionText(preset, i === 0)),
+      ),
+      el("option", { value: "" }, copy.customWidth),
+    );
     const error = errorFor(`viewports.${mode}`, input);
     const grid = el("div", { class: "grid", "aria-hidden": "true" });
     const figures = el("p", { class: "figures" });
@@ -42,13 +71,13 @@ export const viewports: MakeSection = (session) => {
     const node = el(
       "div",
       { class: "viewport" },
-      el("div", { class: "row" }, el("label", { for: id }, copy.viewports[mode]), input),
+      el("div", { class: "row" }, el("label", { for: menu.id }, copy.viewports[mode]), el("div", { class: "sizes" }, menu, input)),
       error.node,
       grid,
       figures,
       fallback,
     );
-    return { mode, input, error, grid, figures, fallback, node };
+    return { mode, presets, menu, input, error, grid, figures, fallback, node };
   };
   const rows = GRID_MODES.map(makeRow);
 
@@ -59,6 +88,7 @@ export const viewports: MakeSection = (session) => {
       for (const row of rows) {
         const width = settings.viewports[row.mode];
         setValue(row.input, Number.isNaN(width) ? "" : String(width));
+        row.menu.value = row.presets.some((preset) => preset.width === width) ? String(width) : "";
         row.error.update(error);
         const layout = output.layouts[row.mode];
         row.grid.replaceChildren(...drawGrid(layout));

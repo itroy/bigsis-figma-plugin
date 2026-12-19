@@ -1,27 +1,34 @@
 import { generate, type Settings } from "../generator";
-import { applySync } from "../sync/apply";
-import { desiredCollections } from "../sync/desired";
-import { planSync, type SyncPlan, type VariablesPort } from "../sync/plan";
+import { applyFile, planFile, type FilePlan, type FilePort } from "../sync/file";
 import type { ToPanel, ToPlugin } from "./messages";
 import { loadSettings, saveSettings, type DataHost } from "./storage";
 
 /** The parts of Figma the plugin uses, passed in so tests can stand in for them. */
-export type Host = {
-  variables: VariablesPort;
+export type Host = FilePort & {
   root: DataHost;
   post: (message: ToPanel) => void;
   commitUndo: () => void;
 };
 
 export function createController(host: Host): { receive: (message: ToPlugin) => Promise<void> } {
-  let preview: { id: number; settings: Settings; plan: SyncPlan } | undefined;
+  let preview: { id: number; settings: Settings; plan: FilePlan } | undefined;
 
-  const planFor = (settings: Settings) =>
-    planSync(host.variables, desiredCollections(generate(settings)));
+  let fonts: FontName[] | undefined;
+
+  /** Read again each time the panel opens, since fonts can be installed in between. */
+  async function readFonts(): Promise<FontName[]> {
+    const available = await host.text.listAvailableFontsAsync();
+    return (fonts = available.map(({ fontName }) => fontName));
+  }
+
+  const planFor = async (settings: Settings) =>
+    planFile(host, generate(settings), fonts ?? (await readFonts()));
 
   async function handle(message: ToPlugin): Promise<void> {
     if (message.type === "ready") {
       host.post({ type: "init", settings: loadSettings(host.root) });
+      const families = new Set((await readFonts()).map(({ family }) => family));
+      host.post({ type: "fonts", families: [...families].sort((a, b) => a.localeCompare(b)) });
       return;
     }
     if (message.type === "preview") {
@@ -42,9 +49,10 @@ export function createController(host: Host): { receive: (message: ToPlugin) => 
       host.post({ type: "preview", id, plan });
       return;
     }
-    const { skippedModes, failures } = await applySync(
-      host.variables,
-      desiredCollections(generate(settings)),
+    const { skippedModes, failures } = await applyFile(
+      host,
+      generate(settings),
+      fonts ?? (await readFonts()),
     );
     saveSettings(host.root, settings);
     host.commitUndo();

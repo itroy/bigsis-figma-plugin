@@ -2,9 +2,11 @@ import { expect, test } from "vitest";
 import { DEFAULT_SETTINGS } from "../../src/generator";
 import { createController } from "../../src/plugin/controller";
 import type { ToPanel } from "../../src/plugin/messages";
+import { FakeText } from "../support/fake-text";
 import { FakeVariables } from "../support/fake-variables";
 
 function open(variables = new FakeVariables()) {
+  const text = new FakeText(variables);
   const posted: ToPanel[] = [];
   const data = new Map<string, string>();
   let undoSteps = 0;
@@ -14,11 +16,12 @@ function open(variables = new FakeVariables()) {
   };
   const { receive } = createController({
     variables,
+    text,
     root,
     post: (message) => void posted.push(structuredClone(message)),
     commitUndo: () => void undoSteps++,
   });
-  return { variables, posted, data, root, receive, undoSteps: () => undoSteps };
+  return { variables, text, posted, data, root, receive, undoSteps: () => undoSteps };
 }
 const blue = { ...DEFAULT_SETTINGS, brandColour: "#4A63F0" };
 
@@ -27,7 +30,11 @@ test("opening sends the settings; previewing writes nothing", async () => {
   await receive({ type: "ready" });
   await receive({ type: "preview", id: 1, settings: blue });
   expect(posted[0]).toEqual({ type: "init", settings: DEFAULT_SETTINGS });
-  expect(posted[1]).toMatchObject({ type: "preview", id: 1 });
+  expect(posted[1]).toEqual({
+    type: "fonts",
+    families: ["Inter", "JetBrains Mono", "Regular Only", "Roboto"],
+  });
+  expect(posted[2]).toMatchObject({ type: "preview", id: 1 });
   expect([variables.writes, data.size]).toEqual([0, 0]);
 });
 
@@ -45,7 +52,7 @@ test("applying writes the previewed settings, saves them and makes one undo step
   });
   expect(undoSteps()).toBe(1);
   await receive({ type: "ready" });
-  expect(posted.at(-1)).toEqual({ type: "init", settings: blue });
+  expect(posted.at(-2)).toEqual({ type: "init", settings: blue });
 });
 
 test("only the latest preview can be applied", async () => {
@@ -107,4 +114,25 @@ test("messages are handled one at a time, in order", async () => {
   ]);
   expect(posted.map((message) => message.type)).toEqual(["preview", "applied", "preview"]);
   expect(posted[2]).toMatchObject({ plan: { created: [], changed: [] } });
+});
+
+test("applying also writes the text styles, and a missing weight blocks nothing", async () => {
+  const { receive, posted, text } = open();
+  const settings = { ...blue, fonts: { ...blue.fonts, display: "Regular Only" } };
+  await receive({ type: "preview", id: 1, settings });
+  expect(posted.at(-1)).toMatchObject({ plan: { textStyles: { missing: [{ name: "Display" }, {}, {}, {}, {}] } } });
+  await receive({ type: "apply", id: 1 });
+  expect(posted.at(-1)).toMatchObject({ type: "applied", failures: [], plan: { textStyles: { created: [] } } });
+  expect(text.find("Body/MD").fontName.family).toBe("Inter");
+});
+
+test("a text style edited since the preview brings back a new preview", async () => {
+  const { receive, posted, text } = open();
+  await receive({ type: "preview", id: 1, settings: blue });
+  await receive({ type: "apply", id: 1 });
+  text.styles.length = 0;
+  text.writes = 0;
+  await receive({ type: "apply", id: 1 });
+  expect(posted.at(-1)).toMatchObject({ type: "preview" });
+  expect(text.writes).toBe(0);
 });

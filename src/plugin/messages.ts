@@ -1,6 +1,6 @@
 import type { Settings } from "../generator";
 import type { SyncResult } from "../sync/apply";
-import type { SyncPlan } from "../sync/plan";
+import type { FilePlan } from "../sync/file";
 
 export type ToPlugin =
   | { type: "ready" }
@@ -10,7 +10,9 @@ export type ToPlugin =
 
 export type ToPanel =
   | { type: "init"; settings: Settings }
-  | { type: "preview"; id: number; plan: SyncPlan }
+  /** Every font family available in Figma, in alphabetical order. */
+  | { type: "fonts"; families: string[] }
+  | { type: "preview"; id: number; plan: FilePlan }
   /** `plan` is made after applying, so it shows what is left. */
-  | ({ type: "applied"; id: number; plan: SyncPlan } & Pick<SyncResult, "skippedModes" | "failures">)
+  | ({ type: "applied"; id: number; plan: FilePlan } & Pick<SyncResult, "skippedModes" | "failures">)
   | { type: "error"; message: string };

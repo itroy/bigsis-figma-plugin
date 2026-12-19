@@ -1,4 +1,5 @@
-import type { SyncPlan, VariableChange, VariableRef } from "../../sync/plan";
+import type { FilePlan } from "../../sync/file";
+import type { VariableChange, VariableRef } from "../../sync/plan";
 import { copy } from "../copy";
 import { el } from "../dom";
 import type { MakeSection } from "../section";
@@ -56,16 +57,29 @@ function byCollection(refs: VariableRef[]): HTMLElement[] {
   });
 }
 
-function contents(plan: SyncPlan): HTMLElement[] {
+function contents(plan: FilePlan): HTMLElement[] {
   const multiMode = (collection: string) => collection === "Semantic" || collection === "Grid";
   const changed = plan.changed.flatMap((change) => changedRows(change, multiMode(change.collection)));
+  const { textStyles } = plan;
+  const changedStyles = textStyles.changed.map(({ name, fields }) =>
+    el(
+      "li",
+      { class: "change" },
+      variableName(name),
+      el("span", { class: "diff" }, fields.map((field) => copy.textStyleFields[field]).join(", ")),
+    ),
+  );
+  const created = [
+    ...textStyles.created.map((name) => ({ collection: copy.textStyles, name })),
+    ...plan.created,
+  ];
   const modes = plan.newModes.map(({ collection, mode }) =>
     el("li", { class: "change" }, variableName(`${collection}/${mode}`)),
   );
   const conflicts = plan.conflicts.map(({ name }) => el("li", { class: "change" }, variableName(name)));
   return [
-    group(copy.valuesChange(changed.length), changed, true),
-    group(copy.new(plan.created.length), byCollection(plan.created), true),
+    group(copy.valuesChange(changed.length + changedStyles.length), [...changed, ...changedStyles], true),
+    group(copy.new(created.length), byCollection(created), true),
     group(copy.newModes, modes, true),
     group(copy.noLongerUsed(plan.unused.length), byCollection(plan.unused), true),
     group(copy.conflicts, conflicts, true),
@@ -76,7 +90,7 @@ function contents(plan: SyncPlan): HTMLElement[] {
 export const changeList: MakeSection = () => {
   const body = el("div", { class: "sheet-body" });
   const node = el("div", { class: "sheet", id: "changes", role: "region", "aria-label": copy.changePreview }, body);
-  let shown: SyncPlan | undefined;
+  let shown: FilePlan | undefined;
   return {
     node,
     update({ plan }) {

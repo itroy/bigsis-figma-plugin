@@ -3,6 +3,7 @@ import { DEFAULT_SETTINGS } from "../../src/generator";
 import { createController } from "../../src/plugin/controller";
 import type { ToPanel, ToPlugin } from "../../src/plugin/messages";
 import { countChanges, createSession } from "../../src/ui/session";
+import { FakeText } from "../support/fake-text";
 import { FakeVariables } from "../support/fake-variables";
 
 beforeEach(() => void vi.useFakeTimers());
@@ -14,6 +15,7 @@ async function open(variables = new FakeVariables()) {
   const data = new Map<string, string>();
   const controller = createController({
     variables,
+    text: new FakeText(variables),
     root: {
       getSharedPluginData: (_: string, key: string) => data.get(key) ?? "",
       setSharedPluginData: (_: string, key: string, value: string) => void data.set(key, value),
@@ -130,4 +132,24 @@ test("an error from the plugin is kept, and the next edit recovers", async () =>
   await settle();
   expect(session.state.failure).toBeUndefined();
   expect(session.canApply()).toBe(true);
+});
+
+test("the font families reach the panel and survive an edit", async () => {
+  const { session, settle } = await open();
+  session.edit({ baseline: 18 });
+  await settle();
+  expect(session.state.families).toEqual(["Inter", "JetBrains Mono", "Regular Only", "Roboto"]);
+});
+
+test("text styles count as new, and a missing weight doesn't hold Apply back", async () => {
+  const { session, settle } = await open();
+  const { plan } = session.state;
+  expect(countChanges(plan!).created).toBe(plan!.created.length + plan!.newModes.length + 12);
+  session.edit({ fonts: { ...DEFAULT_SETTINGS.fonts, display: "Regular Only" } });
+  await settle();
+  expect(session.canApply()).toBe(true);
+  session.apply();
+  await settle();
+  expect(session.state.plan!.textStyles.missing[0]).toMatchObject({ name: "Display", weight: "Bold" });
+  expect(session.canApply()).toBe(false);
 });

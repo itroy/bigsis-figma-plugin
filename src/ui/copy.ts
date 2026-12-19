@@ -1,4 +1,5 @@
 import type { GridMode } from "../generator";
+import type { TextStyleField } from "../sync/text-styles";
 
 /**
  * Every word the panel shows. Troy owns all of it.
@@ -19,15 +20,28 @@ export const copy = {
     Desktop: "Desktop viewport",
     Wide: "Wide viewport",
   } satisfies Record<GridMode, string>,
+  customWidth: "Custom width",
+  default: "default",
   columnWidth: "column width",
   margin: "margin",
   fullWidth: "full width",
 
   changePreview: "Change preview",
-  valuesChange: (count: number) => `${count} values change`,
+  valuesChange: (count: number) => (count === 1 ? "1 value changes" : `${count} values change`),
   new: (count: number) => `${count} new`,
   noLongerUsed: (count: number) => `${count} no longer used`,
   apply: "Apply",
+
+  textStyles: "Text styles",
+  textStyleFields: {
+    family: "font family",
+    weight: "weight",
+    fontSize: "size",
+    lineHeight: "line height",
+    letterSpacing: "letter spacing",
+    textCase: "TODO-TROY capitals",
+    description: "TODO-TROY description",
+  } satisfies Record<TextStyleField, string>,
 
   // Headings in the change preview
   newModes: "TODO-TROY modes that will be added",
@@ -39,11 +53,12 @@ export const copy = {
   // Problems
   badColour: "TODO-TROY needs a colour like #9D48C3",
   badFont: "TODO-TROY needs a font name",
+  missingWeights: "TODO-TROY left unchanged: this font doesn't have the weight",
   badWidth: "TODO-TROY needs a whole number",
   tooNarrow: (minimum: number) => `TODO-TROY too narrow, needs at least ${minimum}`,
   badSetting: "TODO-TROY this setting doesn't work",
   fileChanged: "TODO-TROY the file changed, check the preview and apply again",
   skippedModes: "TODO-TROY modes this Figma plan doesn't allow",
-  failures: "TODO-TROY variables that could not be written",
+  failures: "TODO-TROY could not be written",
   failure: "TODO-TROY something went wrong",
 };
