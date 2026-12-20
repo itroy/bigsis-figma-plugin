@@ -82,6 +82,26 @@
       "$type": "color",
       "$description": "Text on brand/primary/fill. Identical in both modes by design, matching fg/on-highlight's convention. Verify against every new brand slot's own fill before reusing — a differently-hued slot at the same lightness is not guaranteed to clear AA against the same neutral."
     },
+    "on-brand-complementary": {
+      "$value": "{color.neutral.900}",
+      "$type": "color",
+      "$description": "Text on brand/complementary/fill. Identical in both modes by design, matching fg/on-highlight's convention."
+    },
+    "on-brand-muted": {
+      "$value": "{color.neutral.900}",
+      "$type": "color",
+      "$description": "Text on brand/muted/fill. Identical in both modes by design, matching fg/on-highlight's convention."
+    },
+    "on-brand-flipped": {
+      "$value": "{color.neutral.900}",
+      "$type": "color",
+      "$description": "Text on brand/flipped/fill. Identical in both modes by design, matching fg/on-highlight's convention."
+    },
+    "on-brand-zany": {
+      "$value": "{color.neutral.900}",
+      "$type": "color",
+      "$description": "Text on brand/zany/fill. Identical in both modes by design, matching fg/on-highlight's convention."
+    },
     "inverse": {
       "$value": "{color.neutral.950}",
       "$type": "color"
@@ -375,6 +395,74 @@
         "$value": "{color.brand.primary.300}",
         "$type": "color",
         "$description": "Text sitting on brand.primary.surface."
+      }
+    },
+    "complementary": {
+      "surface": {
+        "$value": "{color.brand.complementary.900}",
+        "$type": "color",
+        "$description": "Tinted panels and backgrounds in this brand slot's hue."
+      },
+      "fill": {
+        "$value": "{color.brand.complementary.400}",
+        "$type": "color",
+        "$description": "The brand slot's own accent fill — chips, dots, tinted controls. Pair with fg.on-brand-complementary."
+      },
+      "fg": {
+        "$value": "{color.brand.complementary.300}",
+        "$type": "color",
+        "$description": "Text sitting on brand.complementary.surface."
+      }
+    },
+    "muted": {
+      "surface": {
+        "$value": "{color.brand.muted.900}",
+        "$type": "color",
+        "$description": "Tinted panels and backgrounds in this brand slot's hue."
+      },
+      "fill": {
+        "$value": "{color.brand.muted.400}",
+        "$type": "color",
+        "$description": "The brand slot's own accent fill — chips, dots, tinted controls. Pair with fg.on-brand-muted."
+      },
+      "fg": {
+        "$value": "{color.brand.muted.300}",
+        "$type": "color",
+        "$description": "Text sitting on brand.muted.surface."
+      }
+    },
+    "flipped": {
+      "surface": {
+        "$value": "{color.brand.flipped.900}",
+        "$type": "color",
+        "$description": "Tinted panels and backgrounds in this brand slot's hue."
+      },
+      "fill": {
+        "$value": "{color.brand.flipped.400}",
+        "$type": "color",
+        "$description": "The brand slot's own accent fill — chips, dots, tinted controls. Pair with fg.on-brand-flipped."
+      },
+      "fg": {
+        "$value": "{color.brand.flipped.300}",
+        "$type": "color",
+        "$description": "Text sitting on brand.flipped.surface."
+      }
+    },
+    "zany": {
+      "surface": {
+        "$value": "{color.brand.zany.900}",
+        "$type": "color",
+        "$description": "Tinted panels and backgrounds in this brand slot's hue."
+      },
+      "fill": {
+        "$value": "{color.brand.zany.400}",
+        "$type": "color",
+        "$description": "The brand slot's own accent fill — chips, dots, tinted controls. Pair with fg.on-brand-zany."
+      },
+      "fg": {
+        "$value": "{color.brand.zany.300}",
+        "$type": "color",
+        "$description": "Text sitting on brand.zany.surface."
       }
     }
   },

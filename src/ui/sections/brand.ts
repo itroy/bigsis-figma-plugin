@@ -1,7 +1,9 @@
+import { OTHER_SLOTS, type Settings } from "../../generator";
 import { copy } from "../copy";
 import { el, setValue } from "../dom";
 import { errorFor } from "../field";
 import type { MakeSection } from "../section";
+import type { Session, SessionState } from "../session";
 
 const PREFIX = "color.brand.primary.";
 
@@ -35,44 +37,82 @@ export const header: MakeSection = () => {
   };
 };
 
-export const brandColour: MakeSection = (session) => {
-  const edit = (value: string) => session.edit({ brandColour: value.trim() });
+/** A swatch and a hex field for one colour setting. */
+function colourField(
+  setting: string,
+  label: string,
+  read: (settings: Settings) => string,
+  edit: (colour: string) => void,
+  session: Session,
+) {
   const hex = el("input", {
-    id: "brandColour",
+    id: setting,
     class: "input mono",
     type: "text",
     maxlength: 7,
     spellcheck: "false",
     autocomplete: "off",
-    oninput: () => edit(/^[0-9a-f]{6}$/i.test(hex.value) ? `#${hex.value}` : hex.value),
-    onblur: () => setValue(hex, session.state.settings?.brandColour.toUpperCase() ?? ""),
+    oninput: () => edit((/^[0-9a-f]{6}$/i.test(hex.value) ? `#${hex.value}` : hex.value).trim()),
+    onblur: () => {
+      const { settings } = session.state;
+      setValue(hex, settings ? read(settings).toUpperCase() : "");
+    },
   });
   const picker = el("input", {
     class: "swatch-picker",
     type: "color",
-    "aria-label": copy.brandColour,
+    "aria-label": label,
     oninput: () => edit(picker.value.toUpperCase()),
   });
-  const error = errorFor("brandColour", hex);
+  const error = errorFor(setting, hex);
   const node = el(
-    "section",
-    { class: "section" },
+    "div",
+    {},
     el(
       "div",
       { class: "row" },
-      el("label", { for: "brandColour" }, copy.brandColour),
+      el("label", { for: setting }, label),
       el("div", { class: "colour-field" }, picker, hex),
     ),
     error.node,
   );
   return {
     node,
-    update(state) {
+    update(state: SessionState) {
       if (!state.settings) return;
-      const { brandColour } = state.settings;
-      setValue(hex, brandColour.toUpperCase());
-      if (/^#[0-9a-f]{6}$/i.test(brandColour)) setValue(picker, brandColour.toLowerCase());
+      const colour = read(state.settings);
+      setValue(hex, colour.toUpperCase());
+      if (/^#[0-9a-f]{6}$/i.test(colour)) setValue(picker, colour.toLowerCase());
       error.update(state.error);
     },
+  };
+}
+
+/** The brand colour, then the other four slots. */
+export const brandColours: MakeSection = (session) => {
+  const fields = [
+    colourField(
+      "brandColour",
+      copy.brandColour,
+      (settings) => settings.brandColour,
+      (brandColour) => session.edit({ brandColour }),
+      session,
+    ),
+    ...OTHER_SLOTS.map((slot) =>
+      colourField(
+        `slotColours.${slot}`,
+        copy.slotColours[slot],
+        (settings) => settings.slotColours[slot],
+        (colour) => {
+          const { settings } = session.state;
+          if (settings) session.edit({ slotColours: { ...settings.slotColours, [slot]: colour } });
+        },
+        session,
+      ),
+    ),
+  ];
+  return {
+    node: el("section", { class: "section stack" }, ...fields.map((field) => field.node)),
+    update: (state) => fields.forEach((field) => field.update(state)),
   };
 };

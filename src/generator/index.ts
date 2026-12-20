@@ -8,7 +8,7 @@ import { textStyles, type TextStyle } from "./text-styles";
 import type { Token, TokenMap } from "./tokens";
 
 export { GRID_MODES, type GridMode } from "./seed";
-export { BASELINES, DEFAULT_SETTINGS, SettingError, type Settings } from "./settings";
+export { BASELINES, DEFAULT_SETTINGS, OTHER_SLOTS, SettingError, type OtherSlot, type Settings } from "./settings";
 
 /** Keyed by token path. Aliases stay as "{path}" strings. */
 export type TokenSet = {
@@ -23,20 +23,26 @@ export type TokenSet = {
   fallbacks: Fallback[];
 };
 
-const BRAND = "color.brand.primary.";
+const BRAND = "color.brand.";
+/** Every slot is built on this one's lightness, as the seeded ramps were. */
+const REFERENCE = `${BRAND}primary.`;
 /** Shadows, durations, easings and the display line height, a percentage. */
 const NOT_VARIABLES = ["boxShadow", "other"];
 
 /** New values for core tokens that come straight from a setting, by path. */
-function settingValues({ brandColour, fonts }: Settings): Map<string, string> {
+function settingValues({ brandColour, slotColours, fonts }: Settings): Map<string, string> {
   const reference = Object.fromEntries(
     [...seed.core]
-      .filter(([path]) => path.startsWith(BRAND))
-      .map(([path, token]) => [path.slice(BRAND.length), String(token.$value)]),
+      .filter(([path]) => path.startsWith(REFERENCE))
+      .map(([path, token]) => [path.slice(REFERENCE.length), String(token.$value)]),
   );
-  const { ramp } = buildRamp(brandColour, reference);
   return new Map([
-    ...Object.entries(ramp).map(([step, hex]): [string, string] => [BRAND + step, hex]),
+    ...Object.entries({ primary: brandColour, ...slotColours }).flatMap(([slot, colour]) =>
+      Object.entries(buildRamp(colour, reference).ramp).map(([step, hex]): [string, string] => [
+        `${BRAND}${slot}.${step}`,
+        hex,
+      ]),
+    ),
     ...Object.entries(fonts).map(([role, name]): [string, string] => [`font.family.${role}`, name]),
   ]);
 }

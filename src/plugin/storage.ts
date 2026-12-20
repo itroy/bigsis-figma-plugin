@@ -25,6 +25,7 @@ export function loadSettings(root: DataHost): Settings {
   const saved = parse(root.getSharedPluginData(NAMESPACE, KEY));
   const settings = {
     brandColour: saved.brandColour ?? DEFAULT_SETTINGS.brandColour,
+    slotColours: { ...DEFAULT_SETTINGS.slotColours, ...saved.slotColours },
     baseline: saved.baseline ?? DEFAULT_SETTINGS.baseline,
     fonts: { ...DEFAULT_SETTINGS.fonts, ...saved.fonts },
     viewports: { ...DEFAULT_SETTINGS.viewports, ...saved.viewports },

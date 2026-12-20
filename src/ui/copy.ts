@@ -1,4 +1,4 @@
-import type { GridMode } from "../generator";
+import type { GridMode, OtherSlot } from "../generator";
 import type { TextStyleField } from "../sync/text-styles";
 
 /**
@@ -11,6 +11,12 @@ export const copy = {
   heading: "BIGSIS Design System",
 
   brandColour: "Brand colour",
+  slotColours: {
+    complementary: "Complementary",
+    muted: "Muted",
+    flipped: "Flipped",
+    zany: "Zany",
+  } satisfies Record<OtherSlot, string>,
   baselineUnit: "Baseline unit",
   fonts: { display: "Display font", body: "Body font", mono: "Mono font" },
   rounding: "Font sizes are rounded to the nearest whole pixel.",

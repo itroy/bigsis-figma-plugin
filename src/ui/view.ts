@@ -3,7 +3,7 @@ import { el } from "./dom";
 import type { RelinkSession } from "./relink-session";
 import type { Session } from "./session";
 import { baselineUnit } from "./sections/baseline";
-import { brandColour, header } from "./sections/brand";
+import { brandColours, header } from "./sections/brand";
 import { changeList } from "./sections/changes";
 import { fonts } from "./sections/fonts";
 import { footer } from "./sections/footer";
@@ -47,7 +47,7 @@ function makeTabs(relink: RelinkSession) {
 export function mountPanel(session: Session, relink: RelinkSession): () => void {
   const tabs = makeTabs(relink);
   const title = header(session);
-  const settings = [brandColour, baselineUnit, fonts, specimen, viewports].map((make) => make(session));
+  const settings = [brandColours, baselineUnit, fonts, specimen, viewports].map((make) => make(session));
   const changes = changeList(session);
   const actions = footer(session);
   const links = relinkTab(relink);

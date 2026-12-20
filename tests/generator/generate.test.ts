@@ -39,10 +39,57 @@ test("a new brand colour changes only the primary ramp", () => {
   expect(changed.filter((path) => !path.startsWith("color.brand.primary."))).toEqual([]);
 });
 
+test.each(["complementary", "muted", "flipped", "zany"] as const)("a new %s colour changes only its own ramp", (slot) => {
+  const slotColours = { ...DEFAULT_SETTINGS.slotColours, [slot]: "#4a63f0" };
+  const set = generate({ ...DEFAULT_SETTINGS, slotColours });
+  const changed = [...set.primitives].filter(
+    ([path, token]) => token.$value !== defaults.primitives.get(path)?.$value,
+  );
+  expect(changed).toHaveLength(11);
+  expect(changed.every(([path]) => path.startsWith(`color.brand.${slot}.`))).toBe(true);
+  expect(set.primitives.get(`color.brand.${slot}.500`)?.$value).toBe("#4A63F0");
+});
+
 test.each(["#FFFFFF", "#000000", "#808080"])("brand colour %s gives 11 valid colours", (hex) => {
   const colours = primaryRamp(generate({ ...DEFAULT_SETTINGS, brandColour: hex }));
   expect(colours).toHaveLength(11);
   for (const colour of colours) expect(colour).toMatch(/^#[0-9A-F]{6}$/);
+});
+
+const SLOTS = ["primary", "complementary", "muted", "flipped", "zany"];
+
+test.each(["Light", "Dark"] as const)("every brand colour has the same semantic colours in %s", (mode) => {
+  const semantic = defaults.semantic[mode];
+  for (const slot of SLOTS) {
+    for (const part of ["surface", "fill", "fg"]) {
+      const primary = String(semantic.get(`brand.primary.${part}`)?.$value);
+      expect(semantic.get(`brand.${slot}.${part}`)?.$value).toBe(primary.replace("primary", slot));
+      expect(defaults.scopes.get(`brand.${slot}.${part}`)).not.toEqual([]);
+    }
+    expect(semantic.get(`fg.on-brand-${slot}`)?.$value).toBe("{color.neutral.900}");
+  }
+});
+
+/** WCAG contrast between two colour tokens, through their aliases. */
+function contrast(mode: "Light" | "Dark", a: string, b: string): number {
+  const luminance = (path: string): number => {
+    const value = String((defaults.semantic[mode].get(path) ?? defaults.primitives.get(path))!.$value);
+    if (value.startsWith("{")) return luminance(value.slice(1, -1));
+    const [r, g, blue] = [1, 3, 5].map((i) => {
+      const c = parseInt(value.slice(i, i + 2), 16) / 255;
+      return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    }) as [number, number, number];
+    return 0.2126 * r + 0.7152 * g + 0.0722 * blue;
+  };
+  const [dark, light] = [luminance(a), luminance(b)].sort((x, y) => x - y) as [number, number];
+  return (light + 0.05) / (dark + 0.05);
+}
+
+test.each(["Light", "Dark"] as const)("text on every default brand colour passes AA in %s", (mode) => {
+  for (const slot of SLOTS) {
+    expect(contrast(mode, `brand.${slot}.fg`, `brand.${slot}.surface`), slot).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(mode, `fg.on-brand-${slot}`, `brand.${slot}.fill`), slot).toBeGreaterThanOrEqual(4.5);
+  }
 });
 
 test("font settings feed the three family tokens", () => {
@@ -131,6 +178,7 @@ test("changed settings leave no trace in later results", () => {
   const before = structuredClone(defaults);
   generate({
     brandColour: "#00AA00",
+    slotColours: { complementary: "#111111", muted: "#222222", flipped: "#333333", zany: "#444444" },
     baseline: 48,
     fonts: { display: "A", body: "B", mono: "C" },
     viewports: { Mobile: 360, Tablet: 800, Desktop: 1280, Wide: 2560 },

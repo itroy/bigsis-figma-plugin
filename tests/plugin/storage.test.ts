@@ -28,15 +28,22 @@ test.each(["not json", "null", "[]", '"text"', '{"version":1}'])("%s falls back 
   expect(loadSettings(fakeRoot(saved))).toEqual(DEFAULT_SETTINGS);
 });
 
+test("settings saved before the other brand colours existed keep everything else", () => {
+  const { slotColours: _slotColours, ...earlier } = custom;
+  expect(loadSettings(fakeRoot(JSON.stringify({ version: 1, settings: earlier })))).toEqual(custom);
+});
+
 test("only the broken parts go back to their defaults", () => {
   const settings = {
     ...custom,
     brandColour: "blue",
+    slotColours: { muted: "#123456", zany: "green" },
     fonts: { display: "Roboto", body: "" },
     viewports: { ...custom.viewports, Mobile: 393, Wide: -1 },
   };
   expect(loadSettings(fakeRoot(JSON.stringify({ version: 1, settings })))).toEqual({
     brandColour: "#9D48C3",
+    slotColours: { ...DEFAULT_SETTINGS.slotColours, muted: "#123456" },
     baseline: 18,
     fonts: { display: "Roboto", body: "Inter", mono: "JetBrains Mono" },
     viewports: { ...DEFAULT_SETTINGS.viewports, Mobile: 393 },

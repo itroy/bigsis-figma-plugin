@@ -6,7 +6,7 @@ Logged 2026-12-20 from Troy's notes after testing the plugin in Figma.
 |---|---|---|
 | 1 | `grid/column`: update to "count", as this is the label used in Figma | Built on `feature/grid-count`; check in Figma |
 | 2 | `display/heading/2xl-6xl`: add display/heading 2xl to 6xl sizing based on calculations | Built on `feature/display-sizes`; check in Figma |
-| 3 | `colour/brand/primary`: allow users to select the shade used for primary; show these colours in the panel and allow users to customise them | Needs Troy's answers, then a design |
+| 3 | `colour/brand/primary`: allow users to select the shade used for primary; show these colours in the panel and allow users to customise them | Pickers for all five brand colours built on `feature/brand-pickers`; check in Figma. Choosing the shade: later, separately |
 | 4 | Hide primitives from fill and stroke: only semantic colours are shown when picking from the colour library | Built on `feature/hide-primitives`; check in Figma |
 
 ## 1. Rename to `grid/count`
@@ -21,23 +21,21 @@ Decided by Troy 2026-12-20: new sizes 7xl to 12xl, used by Display/XL to 6XL,
 each 1.25 times the one before. Display line heights are 95% of the font size.
 The values and the rule are in spec section 4.
 
-## 3. Brand shades in the panel
+## 3. Brand colours and shades
 
-Open questions:
+Decided by Troy 2026-12-20: pickers for complementary, muted, flipped and zany
+are in version 1, after the brand colour, with semantic colours under `brand/`.
 
-- "Shade used for primary": the step the semantic colours point at? Today that
-  is 600 for buttons, 500 for borders and focus, 300 for fills. Hover, pressed
-  and Dark values would have to follow, and contrast has to hold.
-- "These colours": the 11 steps of the primary ramp, or the other four brand
-  slots? Pickers for the other slots are a version 1 non-goal in the spec.
+Still to do, separately: choosing the shade used for primary. Today that is 600
+for buttons, 500 for borders and focus, 300 for fills. Hover, pressed and Dark
+values would have to follow, and contrast has to hold.
 
 ## 4. Hide primitive colours
 
 Hidden from every colour picker. Layers already using one keep it.
 
-Side effect: `complementary`, `muted`, `flipped` and `zany` exist only as
-primitives, with no semantic colour pointing at them, so they can't be picked
-until they have one. Best decided together with item 3.
+The four other brand colours existed only as primitives, so this hid them until
+item 3 gave them semantic colours.
 
 ## Check in real Figma
 
@@ -46,3 +44,4 @@ until they have one. Best decided together with item 3.
 2. `grid/columns` becomes `grid/count`, and a layout grid linked to it stays linked.
 3. The layout grid's Count field offers `grid/count`.
 4. Display/XL to 6XL look right. The largest is 229px at baseline 24, 458px at 48.
+5. The four new pickers work, and `brand/muted/fill` and the rest appear in the colour picker.

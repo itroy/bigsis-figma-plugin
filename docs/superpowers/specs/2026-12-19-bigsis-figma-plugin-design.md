@@ -29,7 +29,6 @@ anything I've designed.
 - Syncing with the `bigsis` monorepo, in either direction. (Noted for later:
   exporting settings so the two can be brought back into line.)
 - Choosing a type-scale method (hand-typed, even steps, ratio, curves).
-- Colour pickers for the four non-primary brand slots.
 - Photo-based colour extraction.
 - Customising highlights.
 - Type sizes that change per breakpoint.
@@ -88,6 +87,7 @@ Figma Plugin API patterns, but nothing is copied from it without review.
 | Setting | Choices | Default |
 |---|---|---|
 | Brand colour (`primary` slot) | Hex value | `#9D48C3` (the seeded `primary` ramp's anchor, step 500) |
+| Complementary, Muted, Flipped, Zany | Hex value each | `#E8C22E`, `#846A92`, `#62B73C`, `#C2E32A` |
 | Baseline unit | 12, 18, 24, 30, 36, 48 | 24 |
 | Display font | Any font available in Figma | Inter |
 | Body font | Any font available in Figma | Inter |
@@ -151,11 +151,13 @@ Settings saved inside the Figma file (plugin data on the document)
 - Token path: `color/brand/{slot}/{step}`, steps 50–950.
 - Slots: `primary`, `complementary`, `muted`, `flipped`, `zany`. Slot names are
   labels only, not recipes for deriving colour.
-- Only `primary` has a picker in version 1. The other four slots use their seeded
-  values.
-- The primary ramp is built from the chosen hex with the seeded `color.js`
-  `buildRamp(seedHex, referenceRamp)`, which keeps each step's lightness from the
-  reference ramp so contrast holds.
+- Every slot has its own picker, the other four after `primary` (decided
+  2026-12-20).
+- Every slot has the same semantic colours: `brand/{slot}/surface`, `fill` and
+  `fg`, plus `fg/on-brand-{slot}`, at the same steps as `primary`.
+- Each ramp is built from its chosen hex with the seeded `color.js`
+  `buildRamp(seedHex, referenceRamp)`. The reference is always the seeded
+  `primary` ramp, which keeps each step's lightness so contrast holds.
 
 ### 4. Baseline unit and what scales with it
 

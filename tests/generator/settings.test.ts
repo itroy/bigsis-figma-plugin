@@ -7,11 +7,12 @@ import {
 } from "../../src/generator/settings";
 
 const withSetting = (change: object) => ({ ...DEFAULT_SETTINGS, ...change }) as Settings;
-const { fonts, viewports } = DEFAULT_SETTINGS;
+const { fonts, slotColours, viewports } = DEFAULT_SETTINGS;
 
 test("defaults match the spec's panel settings table", () => {
   expect(DEFAULT_SETTINGS).toEqual({
     brandColour: "#9D48C3",
+    slotColours: { complementary: "#E8C22E", muted: "#846A92", flipped: "#62B73C", zany: "#C2E32A" },
     baseline: 24,
     fonts: { display: "Inter", body: "Inter", mono: "JetBrains Mono" },
     viewports: { Mobile: 412, Tablet: 768, Desktop: 1440, Wide: 1920 },
@@ -27,6 +28,8 @@ test.each([
   ["brandColour", { brandColour: "#FFF" }],
   ["brandColour", { brandColour: "9D48C3" }],
   ["brandColour", { brandColour: "" }],
+  ["slotColours.muted", { slotColours: { ...slotColours, muted: "#FFF" } }],
+  ["slotColours.complementary", { slotColours: undefined }],
   ["baseline", { baseline: 20 }],
   ["fonts.body", { fonts: { ...fonts, body: "  " } }],
   ["viewports.Tablet", { viewports: { ...viewports, Tablet: 768.5 } }],

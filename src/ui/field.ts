@@ -4,7 +4,7 @@ import { el } from "./dom";
 
 function problem({ setting, minimum }: SettingError): string {
   if (minimum !== undefined) return copy.tooNarrow(minimum);
-  if (setting === "brandColour") return copy.badColour;
+  if (setting === "brandColour" || setting.startsWith("slotColours.")) return copy.badColour;
   if (setting.startsWith("fonts.")) return copy.badFont;
   if (setting.startsWith("viewports.")) return copy.badWidth;
   return copy.badSetting;
