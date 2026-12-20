@@ -27,7 +27,7 @@ const boundTo = (variables: FakeVariables, style: TextStyle) =>
 test("a new file gets every text style, with the seed's values", async () => {
   const { text, plan, apply } = newFile();
   const before = (await plan()).textStyles;
-  expect(before.created).toHaveLength(17);
+  expect(before.created).toHaveLength(18);
   expect([before.changed, before.missing, text.writes]).toEqual([[], [], 0]);
 
   expect((await apply()).failures).toEqual([]);
@@ -58,7 +58,7 @@ test("applying the same settings again writes nothing", async () => {
   await apply();
   variables.writes = text.writes = 0;
   const again = await plan();
-  expect(again.textStyles).toEqual({ created: [], changed: [], missing: [], unchanged: 17 });
+  expect(again.textStyles).toEqual({ created: [], changed: [], missing: [], unchanged: 18 });
   expect(needsApply(again)).toBe(false);
   await apply();
   expect([variables.writes, text.writes]).toEqual([0, 0]);
@@ -70,7 +70,7 @@ test("variable changes flow into the styles without touching them", async () => 
   const ids = text.styles.map(({ id }) => id);
   text.writes = 0;
   const change = { ...withDisplay("Roboto"), baseline: 48 as const };
-  expect((await plan(change)).textStyles).toMatchObject({ changed: [], unchanged: 17 });
+  expect((await plan(change)).textStyles).toMatchObject({ changed: [], unchanged: 18 });
   expect((await apply(change)).failures).toEqual([]);
   expect(text.writes).toBe(0);
   expect(text.styles.map(({ id }) => id)).toEqual(ids);
@@ -136,7 +136,7 @@ test("a font that won't load is reported, and that style keeps its look", async 
   await apply();
   text.broken = ["Roboto/Bold"];
   const { failures } = await apply(withDisplay("Roboto"));
-  const bold = ["", "/2XL", "/3XL", "/4XL", "/5XL", "/6XL"].map((size) => `Display${size}`);
+  const bold = ["", "/XL", "/2XL", "/3XL", "/4XL", "/5XL", "/6XL"].map((size) => `Display${size}`);
   expect(failures.map(({ name }) => name)).toEqual([...bold, "Heading/XL"]);
   expect(text.find("Display").fontName).toEqual({ family: "Inter", style: "Bold" });
   expect(text.find("Heading/LG").fontName).toEqual({ family: "Roboto", style: "Medium" });
@@ -147,7 +147,7 @@ test("the first of two styles with our name is ours", async () => {
   await apply();
   text.createTextStyle().name = "Display";
   text.writes = 0;
-  expect((await plan()).textStyles.unchanged).toBe(17);
+  expect((await plan()).textStyles.unchanged).toBe(18);
   await apply();
   expect(text.writes).toBe(0);
 });
@@ -199,7 +199,7 @@ test("a designer's style with our name is updated in place, and only what differ
   expect(text.find("Body/MD")).toBe(body);
   expect(body).toMatchObject({ fontSize: 16, letterSpacing: { unit: "PERCENT", value: 0 } });
   expect(boundTo(variables, body).fontSize).toBe("font/size/md");
-  expect(text.styles).toHaveLength(17);
+  expect(text.styles).toHaveLength(18);
 });
 
 test("other text styles are never touched", async () => {
@@ -208,7 +208,7 @@ test("other text styles are never touched", async () => {
   own.name = "My/Own";
   await apply();
   expect(own).toMatchObject({ name: "My/Own", fontSize: 12, boundVariables: {} });
-  expect((await plan()).textStyles.unchanged).toBe(17);
+  expect((await plan()).textStyles.unchanged).toBe(18);
 });
 
 test("a style that can't be written is reported and the others still are", async () => {

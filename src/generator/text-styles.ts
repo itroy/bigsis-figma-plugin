@@ -16,6 +16,7 @@ export type TextStyle = {
 
 const NAMES: Record<string, string> = {
   "text.display": "Display",
+  "text.display-xl": "Display/XL",
   "text.display-2xl": "Display/2XL",
   "text.display-3xl": "Display/3XL",
   "text.display-4xl": "Display/4XL",

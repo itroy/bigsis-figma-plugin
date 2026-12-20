@@ -6,6 +6,7 @@ import { flattenTokens } from "../../src/generator/tokens";
 test("names follow the spec", () => {
   expect(textStyles(seed.core).map((style) => style.name)).toEqual([
     "Display",
+    "Display/XL",
     "Display/2XL",
     "Display/3XL",
     "Display/4XL",
@@ -39,18 +40,18 @@ test("styles keep aliases and text case", () => {
   });
 });
 
-test("Display/2XL to 6XL look like Display, at 8xl to 12xl", () => {
+test("Display/XL to 6XL look like Display, at 7xl to 12xl", () => {
   const styles = new Map(textStyles(seed.core).map((style) => [style.name, style]));
   const { name: _name, path: _path, description: _description, ...display } = styles.get("Display")!;
-  for (let step = 2; step <= 6; step++) {
-    expect(styles.get(`Display/${step}XL`)).toEqual({
+  ["XL", "2XL", "3XL", "4XL", "5XL", "6XL"].forEach((size, i) => {
+    expect(styles.get(`Display/${size}`)).toEqual({
       ...display,
-      name: `Display/${step}XL`,
-      path: `text.display-${step}xl`,
-      fontSize: `{font.size.${step + 6}xl}`,
-      lineHeight: `{font.lineHeight.${step + 6}xl}`,
+      name: `Display/${size}`,
+      path: `text.display-${size.toLowerCase()}`,
+      fontSize: `{font.size.${i + 7}xl}`,
+      lineHeight: `{font.lineHeight.${i + 7}xl}`,
     });
-  }
+  });
 });
 
 test("a text token without a style name is named", () => {

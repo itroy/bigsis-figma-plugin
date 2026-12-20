@@ -17,7 +17,8 @@ place, which keeps its ID.
 
 ## 2. Display sizes
 
-Decided by Troy 2026-12-20: new sizes 7xl to 12xl, used by Display/2XL to 6XL.
+Decided by Troy 2026-12-20: new sizes 7xl to 12xl, used by Display/XL to 6XL,
+each 1.25 times the one before.
 The values and the rule are in spec section 4.
 
 ## 3. Brand shades in the panel
@@ -44,4 +45,4 @@ until they have one. Best decided together with item 3.
    pickers, and layers already using one keep their colour.
 2. `grid/columns` becomes `grid/count`, and a layout grid linked to it stays linked.
 3. The layout grid's Count field offers `grid/count`.
-4. Display/2XL to 6XL look right. The largest is 180px at baseline 24, 360px at 48.
+4. Display/XL to 6XL look right. The largest is 229px at baseline 24, 458px at 48.

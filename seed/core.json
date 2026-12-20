@@ -1072,27 +1072,27 @@
         "$type": "fontSizes"
       },
       "7xl": {
-        "$value": 80,
+        "$value": 75,
         "$type": "fontSizes"
       },
       "8xl": {
-        "$value": 100,
+        "$value": 94,
         "$type": "fontSizes"
       },
       "9xl": {
-        "$value": 120,
+        "$value": 117,
         "$type": "fontSizes"
       },
       "10xl": {
-        "$value": 140,
+        "$value": 146,
         "$type": "fontSizes"
       },
       "11xl": {
-        "$value": 160,
+        "$value": 183,
         "$type": "fontSizes"
       },
       "12xl": {
-        "$value": 180,
+        "$value": 229,
         "$type": "fontSizes"
       }
     },
@@ -1158,11 +1158,11 @@
         "$type": "lineHeights"
       },
       "11xl": {
-        "$value": 192,
+        "$value": 216,
         "$type": "lineHeights"
       },
       "12xl": {
-        "$value": 216,
+        "$value": 264,
         "$type": "lineHeights"
       }
     },
@@ -1270,6 +1270,16 @@
         "letterSpacing": "{font.letterSpacing.tighter}"
       },
       "$description": "Hero and marketing headlines only. One per screen."
+    },
+    "display-xl": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.family.display}",
+        "fontWeight": "{font.weight.bold}",
+        "fontSize": "{font.size.7xl}",
+        "lineHeight": "{font.lineHeight.7xl}",
+        "letterSpacing": "{font.letterSpacing.tighter}"
+      }
     },
     "display-2xl": {
       "$type": "typography",
