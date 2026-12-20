@@ -56,8 +56,10 @@ test("shadows, motion and letter spacing are not variables", () => {
   expect(names.filter((n) => /elevation|shadow|duration|easing|letterSpacing/.test(n))).toEqual([]);
 });
 
-test("every variable has scopes, and descriptions carry over", () => {
-  expect(variables.filter((variable) => variable.scopes.length === 0)).toEqual([]);
+test("only primitive colours are hidden, and descriptions carry over", () => {
+  const isHidden = ({ scopes }: { scopes: readonly string[] }) => scopes.length === 0;
+  const primitiveColours = variables.filter((v) => v.collection === "Primitives" && v.type === "COLOR");
+  expect(variables.filter(isHidden)).toEqual(primitiveColours);
   expect(byKey.get("Semantic/bg/canvas")?.description).toBe("Page background.");
 });
 

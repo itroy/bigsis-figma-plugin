@@ -133,6 +133,9 @@ Settings saved inside the Figma file (plugin data on the document)
 - Aliases (one variable pointing at another) are written as aliases, not as
   copied values, so changes flow through.
 - Variable scoping comes from the generator output, never set by hand.
+- Primitive colours have no scopes, so Figma's colour pickers only offer
+  semantic and component colours (decided 2026-12-20). Other primitives, such as
+  spacing and radius, stay pickable.
 - Variables in a Big Sis collection that the generator no longer produces are
   **flagged** in the panel, not deleted.
 - Nothing is written until the designer has seen the change preview and pressed

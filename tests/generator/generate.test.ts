@@ -120,6 +120,13 @@ test("every variable has scopes; shadows, durations and easings have none", () =
   }
 });
 
+test("only primitive colours are hidden from Figma's pickers", () => {
+  const { primitives, scopes } = defaults;
+  const hidden = [...scopes].filter(([, list]) => list.length === 0).map(([path]) => path);
+  const colours = [...primitives].filter(([, token]) => token.$type === "color").map(([path]) => path);
+  expect(hidden).toEqual(colours);
+});
+
 test("changed settings leave no trace in later results", () => {
   const before = structuredClone(defaults);
   generate({

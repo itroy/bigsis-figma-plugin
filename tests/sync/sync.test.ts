@@ -95,6 +95,18 @@ test("edits made by hand are planned as changes", async () => {
   ]);
 });
 
+test("primitive colours from an earlier Apply are hidden in place", async () => {
+  const { api } = await applied();
+  const colour = api.find("Primitives", "color/brand/primary/500");
+  const { id } = colour;
+  colour.scopes = ["ALL_SCOPES"];
+  expect((await planSync(api, desired())).changed).toEqual([
+    { collection: "Primitives", name: "color/brand/primary/500", values: [], details: ["scopes"] },
+  ]);
+  await applySync(api, desired());
+  expect(api.find("Primitives", "color/brand/primary/500")).toMatchObject({ id, scopes: [] });
+});
+
 test("variables we no longer produce are reported and kept", async () => {
   const { api } = await applied();
   const own = api.createVariable("my/own", api.collections[0]!, "FLOAT");
