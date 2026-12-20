@@ -18,7 +18,7 @@ place, which keeps its ID.
 ## 2. Display sizes
 
 Decided by Troy 2026-12-20: new sizes 7xl to 12xl, used by Display/XL to 6XL,
-each 1.25 times the one before.
+each 1.25 times the one before. Display line heights are 95% of the font size.
 The values and the rule are in spec section 4.
 
 ## 3. Brand shades in the panel

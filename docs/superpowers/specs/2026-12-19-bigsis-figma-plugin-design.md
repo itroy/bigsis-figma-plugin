@@ -164,20 +164,25 @@ Settings saved inside the Figma file (plugin data on the document)
   baseline 24).
 - Values that scale by baseline ÷ 24: font sizes, line heights, space-after,
   rhythm steps, icon and control sizes, and anything that aliases spacing.
-- Line heights and space-after are all multiples of 4 at baseline 24, so they
-  scale to whole pixels at every option.
+- Below `6xl`, line heights and space-after are all multiples of 4 at baseline
+  24, so they scale to whole pixels at every option.
 - Font sizes are rounded to the nearest whole pixel. This is the single declared
   rounding rule for scale values, and the panel shows it.
 - Display sizes `7xl` to `12xl` continue from `6xl` (decided 2026-12-20). Each
-  is 1.25 times the one before, rounded to a whole pixel. The line height is the
-  size × 1.15, rounded up to whole baseline units. At baseline 24:
+  is 1.25 times the one before, rounded to a whole pixel.
+- Display line heights, `6xl` to `12xl`, are exactly 95% of the font size
+  (decided 2026-12-20). They are not rounded, so they can be decimals, and lines
+  of display text don't follow the baseline. Space-after makes up the
+  difference to the next whole baseline unit. At baseline 24:
 
-  | Size | 7xl | 8xl | 9xl | 10xl | 11xl | 12xl |
-  |---|---|---|---|---|---|---|
-  | Font size | 75 | 94 | 117 | 146 | 183 | 229 |
-  | Line height | 96 | 120 | 144 | 168 | 216 | 264 |
+  | Size | 6xl | 7xl | 8xl | 9xl | 10xl | 11xl | 12xl |
+  |---|---|---|---|---|---|---|---|
+  | Font size | 60 | 75 | 94 | 117 | 146 | 183 | 229 |
+  | Line height | 57 | 71.25 | 89.3 | 111.15 | 138.7 | 173.85 | 217.55 |
+  | Space-after | 15 | 0.75 | 6.7 | 8.85 | 5.3 | 18.15 | 22.45 |
 
-  Space-after is one unit. Other baselines scale these values like any other size.
+  Other baselines scale these values like any other size. The font size is then
+  rounded, so there the line height is between 94% and 96%.
 - Rhythm fractions (`half`, `third`, `quarter`, `eighth`) and `space.half` keep
   exact decimal values when they don't come out whole (for example, `eighth` =
   2.25 at baseline 18). Tested in the same pass as half-pixel margins.

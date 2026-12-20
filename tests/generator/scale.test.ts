@@ -31,34 +31,29 @@ test.each([
 });
 
 test.each(BASELINES)(
-  "line heights, space-after, icons and controls are whole at baseline %i",
+  "line heights, space-after, icons and controls are whole below display sizes at baseline %i",
   (baseline) => {
     for (const [path, token] of at(baseline)) {
       if (!/^(font\.(lineHeight|spaceAfter)|size\.(icon|control))\./.test(path)) continue;
+      if (/\.([6-9]|1\d)xl$/.test(path)) continue;
       expect(token.$value, path).toBe((Number(value(seed.core, path)) * baseline) / 24);
       expect(Number.isInteger(token.$value), path).toBe(true);
     }
   },
 );
 
-test("7xl to 12xl each grow by 1.25 from 6xl, with line heights of whole baseline units", () => {
-  const lineHeights: number[] = [];
+test("7xl to 12xl each grow by 1.25 from 6xl", () => {
   for (let step = 7; step <= 12; step++) {
     const size = Math.round(60 * 1.25 ** (step - 6));
-    const lineHeight = Math.ceil((size * 1.15) / 24) * 24;
     expect(value(seed.core, `font.size.${step}xl`), `${step}xl`).toBe(size);
-    expect(value(seed.core, `font.lineHeight.${step}xl`), `${step}xl`).toBe(lineHeight);
-    lineHeights.push(lineHeight);
   }
-  expect(lineHeights).toEqual([96, 120, 144, 168, 216, 264]);
 });
 
-test.each(BASELINES)("display line heights are whole baseline units at baseline %i", (baseline) => {
-  const tokens = at(baseline);
-  const units = [7, 8, 9, 10, 11, 12].map(
-    (step) => Number(value(tokens, `font.lineHeight.${step}xl`)) / baseline,
-  );
-  expect(units).toEqual([4, 5, 6, 7, 9, 11]);
+test("display line heights are exactly 95% of the font size", () => {
+  for (let step = 6; step <= 12; step++) {
+    const size = Number(value(seed.core, `font.size.${step}xl`));
+    expect(value(seed.core, `font.lineHeight.${step}xl`), `${step}xl`).toBeCloseTo(size * 0.95, 9);
+  }
 });
 
 test.each(BASELINES)("line height plus space-after is whole baseline units at %i", (baseline) => {
@@ -67,7 +62,8 @@ test.each(BASELINES)("line height plus space-after is whole baseline units at %i
   expect(steps).toHaveLength(17);
   for (const step of steps) {
     const total = Number(value(tokens, `font.lineHeight.${step}`)) + Number(value(tokens, `font.spaceAfter.${step}`));
-    expect(total % baseline, step).toBe(0);
+    const units = total / baseline;
+    expect(units, step).toBeCloseTo(Math.round(units), 9);
   }
 });
 

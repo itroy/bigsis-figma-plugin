@@ -8,6 +8,6 @@
 
 ## Tasks
 
-- [x] Tests: each size is 1.25 times the one before, line heights are size × 1.15 rounded up to whole units, and line height plus space-after is whole units at all six baselines. Red, then add to the seed.
+- [x] Tests: each size is 1.25 times the one before, display line heights are 95% of the size, and line height plus space-after is whole units at all six baselines. Red, then add to the seed.
 - [x] Test: Display/XL to 6XL match Display except for size and line height. Red, then add the styles.
 - [x] Update the spec.

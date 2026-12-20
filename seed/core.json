@@ -1138,31 +1138,31 @@
         "$type": "lineHeights"
       },
       "6xl": {
-        "$value": 72,
+        "$value": 57,
         "$type": "lineHeights"
       },
       "7xl": {
-        "$value": 96,
+        "$value": 71.25,
         "$type": "lineHeights"
       },
       "8xl": {
-        "$value": 120,
+        "$value": 89.3,
         "$type": "lineHeights"
       },
       "9xl": {
-        "$value": 144,
+        "$value": 111.15,
         "$type": "lineHeights"
       },
       "10xl": {
-        "$value": 168,
+        "$value": 138.7,
         "$type": "lineHeights"
       },
       "11xl": {
-        "$value": 216,
+        "$value": 173.85,
         "$type": "lineHeights"
       },
       "12xl": {
-        "$value": 264,
+        "$value": 217.55,
         "$type": "lineHeights"
       }
     },
@@ -1230,31 +1230,31 @@
         "$type": "spacing"
       },
       "6xl": {
-        "$value": 24,
+        "$value": 15,
         "$type": "spacing"
       },
       "7xl": {
-        "$value": 24,
+        "$value": 0.75,
         "$type": "spacing"
       },
       "8xl": {
-        "$value": 24,
+        "$value": 6.7,
         "$type": "spacing"
       },
       "9xl": {
-        "$value": 24,
+        "$value": 8.85,
         "$type": "spacing"
       },
       "10xl": {
-        "$value": 24,
+        "$value": 5.3,
         "$type": "spacing"
       },
       "11xl": {
-        "$value": 24,
+        "$value": 18.15,
         "$type": "spacing"
       },
       "12xl": {
-        "$value": 24,
+        "$value": 22.45,
         "$type": "spacing"
       }
     }
