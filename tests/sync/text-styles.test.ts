@@ -58,7 +58,7 @@ test("applying the same settings again writes nothing", async () => {
   await apply();
   variables.writes = text.writes = 0;
   const again = await plan();
-  expect(again.textStyles).toEqual({ created: [], changed: [], missing: [], unchanged: 18 });
+  expect(again.textStyles).toEqual({ created: [], changed: [], missing: [], reordered: [], unchanged: 18 });
   expect(needsApply(again)).toBe(false);
   await apply();
   expect([variables.writes, text.writes]).toEqual([0, 0]);
@@ -150,6 +150,60 @@ test("a line height bound by an earlier Apply becomes the percentage, on the sam
   expect((await plan()).textStyles.changed).toEqual([{ name: "Display", fields: ["lineHeight"] }]);
   expect((await apply()).failures).toEqual([]);
   expect(text.find("Display")).toMatchObject({ id, lineHeight: { unit: "PERCENT", value: 95 } });
+});
+
+const DISPLAY = ["XL", "2XL", "3XL", "4XL", "5XL", "6XL"].map((size) => `Display/${size}`);
+const namesIn = (text: FakeText, folder: string) =>
+  text.styles.map(({ name }) => name).filter((name) => name.startsWith(folder));
+
+test("a style added later is put in its place, and the preview says so", async () => {
+  const { text, plan, apply } = newFile();
+  await apply();
+  // As after an Apply that came before Display/XL existed.
+  text.styles.push(...text.styles.splice(text.styles.indexOf(text.find("Display/XL")), 1));
+  const ids = text.styles.map(({ id }) => id).sort();
+  text.writes = 0;
+
+  const before = await plan();
+  expect(before.textStyles).toMatchObject({ changed: [], created: [], reordered: ["Display"] });
+  expect(needsApply(before)).toBe(true);
+  expect(text.writes).toBe(0);
+
+  expect((await apply()).failures).toEqual([]);
+  expect(namesIn(text, "Display/")).toEqual(DISPLAY);
+  expect(text.styles.map(({ id }) => id).sort()).toEqual(ids);
+  expect(needsApply(await plan())).toBe(false);
+});
+
+test("a style missing from a file that has the others is created in its place", async () => {
+  const { text, plan, apply } = newFile();
+  await apply();
+  text.styles.splice(text.styles.indexOf(text.find("Display/3XL")), 1);
+  expect((await plan()).textStyles).toMatchObject({ created: ["Display/3XL"], reordered: [] });
+  await apply();
+  expect(namesIn(text, "Display/")).toEqual(DISPLAY);
+});
+
+test("a designer's own style in one of our folders doesn't count as out of order", async () => {
+  const { text, plan, apply } = newFile();
+  await apply();
+  text.createTextStyle().name = "Display/Mine";
+  const own = text.styles.pop()!;
+  text.styles.splice(text.styles.indexOf(text.find("Display/3XL")), 0, own);
+  expect(needsApply(await plan())).toBe(false);
+  text.writes = 0;
+  await apply();
+  expect(text.writes).toBe(0);
+});
+
+test("a style that can't be moved is named, and nothing else is held back", async () => {
+  const { text, apply } = newFile();
+  await apply();
+  text.styles.push(...text.styles.splice(text.styles.indexOf(text.find("Display/XL")), 1));
+  text.refuse = DISPLAY;
+  const { failures } = await apply(withDisplay("Roboto"));
+  expect(failures.map(({ name }) => name)).toEqual(["Display"]);
+  expect(text.find("Heading/LG").fontName.family).toBe("Roboto");
 });
 
 test("a font that won't load is reported, and that style keeps its look", async () => {

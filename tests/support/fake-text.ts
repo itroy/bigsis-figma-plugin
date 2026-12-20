@@ -177,6 +177,18 @@ export class FakeText implements TextPort {
     return style;
   };
 
+  /** Listed in panel order. Only styles in one folder can be ordered. */
+  moveLocalTextStyleAfter = (target: TextStyle, reference: TextStyle | null): void => {
+    const folder = ({ name }: TextStyle) => name.slice(0, name.lastIndexOf("/") + 1);
+    if (reference && folder(target) !== folder(reference)) {
+      throw new Error("in moveLocalTextStyleAfter: not in the same folder");
+    }
+    if (this.refuse.includes(target.name)) throw new Error("in move: refused");
+    this.writes++;
+    this.styles.splice(this.styles.indexOf(target), 1);
+    this.styles.splice(reference ? this.styles.indexOf(reference) + 1 : 0, 0, target);
+  };
+
   find(name: string): TextStyle {
     const style = this.styles.find((candidate) => candidate.name === name);
     if (!style) throw new Error(`no text style ${name}`);

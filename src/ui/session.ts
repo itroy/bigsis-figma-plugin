@@ -42,7 +42,8 @@ export const countChanges = (plan: FilePlan) => ({
         sum + (renamedFrom ? 1 : 0) + values.length + details.length,
       0,
     ) +
-    plan.textStyles.changed.length,
+    plan.textStyles.changed.length +
+    plan.textStyles.reordered.length,
   created: plan.created.length + plan.newModes.length + plan.textStyles.created.length,
   unused: plan.unused.length,
 });

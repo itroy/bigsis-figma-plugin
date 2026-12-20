@@ -71,6 +71,15 @@ function contents(plan: FilePlan): HTMLElement[] {
       el("span", { class: "diff" }, fields.map((field) => copy.textStyleFields[field]).join(", ")),
     ),
   );
+  const reordered = textStyles.reordered.map((folder) =>
+    el(
+      "li",
+      { class: "change" },
+      variableName(folder || copy.textStyles),
+      el("span", { class: "diff" }, copy.styleOrder),
+    ),
+  );
+  const changes = [...changed, ...changedStyles, ...reordered];
   const created = [
     ...plan.newModes.map(({ collection, mode }) => ({
       collection: copy.newModes,
@@ -84,7 +93,7 @@ function contents(plan: FilePlan): HTMLElement[] {
       .filter(({ reason }) => reason === wanted)
       .map(({ name }) => el("li", { class: "change" }, variableName(name)));
   return [
-    group(copy.valuesChange(changed.length + changedStyles.length), [...changed, ...changedStyles], true),
+    group(copy.valuesChange(changes.length), changes, true),
     group(copy.new(created.length), byCollection(created), true),
     group(copy.noLongerUsed(plan.unused.length), byCollection(plan.unused), true),
     group(copy.conflicts, conflicts("type"), true),

@@ -7,6 +7,7 @@ export type TextPort = {
   loadFontAsync: (font: FontNameInput) => Promise<void>;
   getLocalTextStylesAsync: () => Promise<TextStyle[]>;
   createTextStyle: () => TextStyle;
+  moveLocalTextStyleAfter: (target: TextStyle, reference: TextStyle | null) => void;
 };
 
 export type TextStyleField =
@@ -20,6 +21,8 @@ export type TextStylePlan = {
   changed: { name: string; fields: TextStyleField[] }[];
   /** Left unchanged: the chosen font has no such weight, or isn't installed. */
   missing: { name: string; role: FontRole; family: string; weight: string }[];
+  /** Folders whose styles are out of order in Figma's list. "" is the top level. */
+  reordered: string[];
   unchanged: number;
 };
 
@@ -84,6 +87,28 @@ async function readStyles(api: TextPort): Promise<Map<string, TextStyle>> {
   return styles;
 }
 
+/**
+ * Our styles in each folder that lists them out of order, in the order they
+ * should have. Figma can only order styles within one folder, and adds new ones last.
+ */
+function outOfOrder(
+  desired: readonly DesiredTextStyle[],
+  styles: ReadonlyMap<string, TextStyle>,
+): Map<string, TextStyle[]> {
+  const listed = [...styles.values()];
+  const folders = new Map<string, TextStyle[]>();
+  for (const { name } of desired) {
+    const style = styles.get(name);
+    const folder = name.slice(0, Math.max(0, name.lastIndexOf("/")));
+    if (style) folders.set(folder, [...(folders.get(folder) ?? []), style]);
+  }
+  for (const [folder, wanted] of folders) {
+    const places = wanted.map((style) => listed.indexOf(style));
+    if (places.every((place, i) => i === 0 || place > places[i - 1]!)) folders.delete(folder);
+  }
+  return folders;
+}
+
 const fontKey = ({ family, style }: FontName) => `${family}\n${style}`;
 const wantedFont = ({ family, weight }: DesiredTextStyle): FontName => ({ family, style: weight });
 
@@ -96,7 +121,13 @@ export async function planTextStyles(
 ): Promise<TextStylePlan> {
   const styles = await readStyles(api);
   const available = new Set(fonts.map(fontKey));
-  const plan: TextStylePlan = { created: [], changed: [], missing: [], unchanged: 0 };
+  const plan: TextStylePlan = {
+    created: [],
+    changed: [],
+    missing: [],
+    reordered: [...outOfOrder(desired, styles).keys()],
+    unchanged: 0,
+  };
   for (const wanted of desired) {
     const { name, role, family, weight } = wanted;
     const style = styles.get(name);
@@ -203,6 +234,17 @@ export async function applyTextStyles(
       if (fields.length) write(style, wanted, fields, result.variables);
     } catch (error) {
       fail(wanted.name, error);
+    }
+  }
+
+  // Read again, since new styles have been added.
+  for (const [folder, wanted] of outOfOrder(desired, await readStyles(api))) {
+    try {
+      wanted.forEach((style, i) => {
+        if (i > 0) api.moveLocalTextStyleAfter(style, wanted[i - 1]!);
+      });
+    } catch (error) {
+      fail(folder || "Text styles", error);
     }
   }
   return { ...result, failures: [...result.failures, ...failures] };

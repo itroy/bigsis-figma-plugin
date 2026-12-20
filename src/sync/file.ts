@@ -9,7 +9,10 @@ export type FilePort = { variables: VariablesPort; text: TextPort };
 export type FilePlan = SyncPlan & { textStyles: TextStylePlan };
 
 export const needsApply = (plan: FilePlan): boolean =>
-  hasChanges(plan) || plan.textStyles.created.length > 0 || plan.textStyles.changed.length > 0;
+  hasChanges(plan) ||
+  [plan.textStyles.created, plan.textStyles.changed, plan.textStyles.reordered].some(
+    (list) => list.length > 0,
+  );
 
 export async function planFile(
   api: FilePort,

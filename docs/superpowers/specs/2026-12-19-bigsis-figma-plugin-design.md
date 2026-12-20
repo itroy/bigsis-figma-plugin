@@ -202,6 +202,10 @@ Settings saved inside the Figma file (plugin data on the document)
   styles.
 - `Display/XL` to `Display/6XL` use sizes `7xl` to `12xl`, with Display's font,
   weight and letter spacing. `Display` stays at `6xl`.
+- Styles are listed in Figma in the spec's order within each folder (decided
+  2026-12-20). The preview shows when a folder will be put in order. A
+  designer's own styles are never moved. Figma can't order a style against a
+  folder, so `Display` itself sits outside the `Display/` folder.
 - Fonts must be loaded before a text style can change. If a chosen family lacks
   a weight a style needs (for example, no "Semi Bold"), the panel names the style
   and weight. That style is left unchanged and nothing else is blocked.

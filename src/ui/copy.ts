@@ -48,6 +48,7 @@ export const copy = {
     textCase: "TODO-TROY capitals",
     description: "TODO-TROY description",
   } satisfies Record<TextStyleField, string>,
+  styleOrder: "TODO-TROY order in the list",
 
   // The relink tab
   settingsTab: "Settings",
