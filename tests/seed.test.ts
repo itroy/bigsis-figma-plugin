@@ -15,10 +15,10 @@ const STEPS = ["50", "100", "200", "300", "400", "500", "600", "700", "800", "90
 /** Each slot's chosen colour, and the step it sits at. */
 const BRAND = {
   primary: ["#9D48C3", "500"],
-  complementary: ["#E8C22E", "200"],
+  complementary: ["#E5C726", "200"],
   muted: ["#846A92", "500"],
   flipped: ["#62B73C", "400"],
-  zany: ["#C2E32A", "200"],
+  zany: ["#C0E526", "200"],
 } as const;
 const SLOTS = Object.keys(BRAND) as (keyof typeof BRAND)[];
 

@@ -72,10 +72,10 @@ Changes applied while seeding:
   | Slot | Colour | Step it sits at |
   |---|---|---|
   | `primary` | `#9D48C3` | 500 |
-  | `complementary` | `#E8C22E` | 200 |
+  | `complementary` | `#E5C726` | 200 |
   | `muted` | `#846A92` | 500 |
   | `flipped` | `#62B73C` | 400 |
-  | `zany` | `#C2E32A` | 200 |
+  | `zany` | `#C0E526` | 200 |
 - Font family defaults become Inter (display), Inter (body) and JetBrains Mono
   (mono).
 
@@ -87,7 +87,7 @@ Figma Plugin API patterns, but nothing is copied from it without review.
 | Setting | Choices | Default |
 |---|---|---|
 | Brand colour (`primary` slot) | Hex value | `#9D48C3` (the seeded `primary` ramp's anchor, step 500) |
-| Complementary, Muted, Flipped, Zany | Hex value each | `#E8C22E`, `#846A92`, `#62B73C`, `#C2E32A` |
+| Complementary, Muted, Flipped, Zany | Automatic, or a hex value each | Automatic: `#E5C726`, `#846A92`, `#62B73C`, `#C0E526` for the default brand colour |
 | Baseline unit | 12, 18, 24, 30, 36, 48 | 24 |
 | Display font | Any font available in Figma | Inter |
 | Body font | Any font available in Figma | Inter |
@@ -149,8 +149,9 @@ Settings saved inside the Figma file (plugin data on the document)
 ### 3. Brand colour
 
 - Token path: `color/brand/{slot}/{step}`, steps 50–950.
-- Slots: `primary`, `complementary`, `muted`, `flipped`, `zany`. Slot names are
-  labels only, not recipes for deriving colour.
+- Slots: `primary`, `complementary`, `muted`, `flipped`, `zany`. The last four
+  are calculated from the brand colour until set by hand (decided 2026-12-20).
+  See [calculated brand colours](2026-12-20-calculated-brand-colours-design.md).
 - Every slot has its own picker, the other four after `primary` (decided
   2026-12-20).
 - Every slot has the same semantic colours: `brand/{slot}/surface`, `fill` and

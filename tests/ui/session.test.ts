@@ -111,7 +111,22 @@ test("applying empties the plan; changing a setting fills it again", async () =>
   session.edit({ brandColour: "#4A63F0" });
   expect(session.state.result).toBeUndefined();
   await settle();
-  expect(countChanges(session.state.plan!)).toEqual({ changed: 11, created: 0, unused: 0 });
+  expect(countChanges(session.state.plan!)).toEqual({ changed: 55, created: 0, unused: 0 });
+});
+
+test("a colour can be set by hand and made automatic again, even after a bad one", async () => {
+  const { session, settle } = await open();
+  const muted = () => session.state.output!.brandColours.muted;
+  session.edit({ slotColours: { muted: "#123456" } });
+  expect(muted()).toBe("#123456");
+  session.edit({ slotColours: { muted: "#12" } });
+  expect(session.state.error?.setting).toBe("slotColours.muted");
+  session.edit({ slotColours: {} });
+  expect(session.state.error).toBeUndefined();
+  expect(muted()).toBe("#846A92");
+  await settle();
+  session.edit({ brandColour: "#2563EB" });
+  expect(muted()).toBe("#59709D");
 });
 
 test("a rename counts as one change", async () => {

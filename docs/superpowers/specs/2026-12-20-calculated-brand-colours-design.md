@@ -1,7 +1,7 @@
 # Calculated Brand Colours — Design
 
 **Date:** 2026-12-20
-**Status:** Option A chosen by Troy; this write-up is waiting for approval
+**Status:** Approved by Troy 2026-12-20
 **Changes:** section 3 of the [plugin design](2026-12-19-bigsis-figma-plugin-design.md), which says slot names are "not recipes for deriving colour"
 
 ## Intent

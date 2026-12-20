@@ -50,6 +50,8 @@ item 3 gave them semantic colours.
 7. The Display folder lists LG, XL, 2XL … 6XL in order after Apply, and the next
    preview no longer lists the order as a change. This relies on Figma returning
    styles in the order the panel shows them, which its docs don't promise.
+8. Changing the brand colour changes the other four, one set by hand stays, and ↺
+   makes it automatic again. Reopening the plugin remembers which were set by hand.
 
 ## Found along the way
 

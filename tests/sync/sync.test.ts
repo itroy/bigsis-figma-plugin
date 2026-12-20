@@ -54,15 +54,15 @@ test("values, aliases, scopes and descriptions reach the file", async () => {
   expect(api.collections[1]?.modes.map((mode) => mode.name)).toEqual(["Light", "Dark"]);
 });
 
-test("a new brand colour changes only the primary ramp, and IDs survive", async () => {
+test("a new brand colour changes only the five ramps, and IDs survive", async () => {
   const { api } = await applied();
   const ids = api.variables.map((variable) => variable.id);
   const next = desired({ brandColour: "#4A63F0" });
 
   const plan = await planSync(api, next);
   expect(plan.created).toEqual([]);
-  expect(plan.changed).toHaveLength(11);
-  expect(plan.changed.find((change) => change.name.endsWith("/500"))).toEqual({
+  expect(plan.changed).toHaveLength(55);
+  expect(plan.changed.find((change) => change.name === "color/brand/primary/500")).toEqual({
     collection: "Primitives",
     name: "color/brand/primary/500",
     values: [{ mode: "Value", before: "#9D48C3", after: "#4A63F0" }],
@@ -241,7 +241,7 @@ test("with extra modes added, the first mode of a renamed collection still gets 
   primitives.renameMode(primitives.modes[0]!.modeId, "Default");
   primitives.addMode("Compact");
   const next = desired({ brandColour: "#4A63F0" });
-  expect((await planSync(api, next)).changed).toHaveLength(11);
+  expect((await planSync(api, next)).changed).toHaveLength(55);
   await applySync(api, next);
   expect(primitives.modes.map((mode) => mode.name)).toEqual(["Default", "Compact"]);
   expect(hasChanges(await planSync(api, next))).toBe(false);

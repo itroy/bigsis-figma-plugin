@@ -1,4 +1,4 @@
-import { OTHER_SLOTS, type Settings } from "../../generator";
+import { OTHER_SLOTS } from "../../generator";
 import { copy } from "../copy";
 import { el, setValue } from "../dom";
 import { errorFor } from "../field";
@@ -37,13 +37,17 @@ export const header: MakeSection = () => {
   };
 };
 
-/** A swatch and a hex field for one colour setting. */
+/**
+ * A swatch and a hex field for one colour setting. `automatic` is for a colour
+ * that can also be calculated: a button that shows once it is set by hand.
+ */
 function colourField(
   setting: string,
   label: string,
-  read: (settings: Settings) => string,
+  read: (state: SessionState) => string | undefined,
   edit: (colour: string) => void,
   session: Session,
+  automatic?: { label: string; isByHand: (state: SessionState) => boolean; restore: () => void },
 ) {
   const hex = el("input", {
     id: setting,
@@ -53,10 +57,7 @@ function colourField(
     spellcheck: "false",
     autocomplete: "off",
     oninput: () => edit((/^[0-9a-f]{6}$/i.test(hex.value) ? `#${hex.value}` : hex.value).trim()),
-    onblur: () => {
-      const { settings } = session.state;
-      setValue(hex, settings ? read(settings).toUpperCase() : "");
-    },
+    onblur: () => setValue(hex, read(session.state)?.toUpperCase() ?? ""),
   });
   const picker = el("input", {
     class: "swatch-picker",
@@ -64,6 +65,24 @@ function colourField(
     "aria-label": label,
     oninput: () => edit(picker.value.toUpperCase()),
   });
+  const reset =
+    automatic &&
+    el(
+      "button",
+      {
+        class: "reset",
+        type: "button",
+        title: automatic.label,
+        "aria-label": `${label}: ${automatic.label}`,
+        hidden: true,
+        onclick: () => {
+          automatic.restore();
+          // The button is about to go, and focus would go with it.
+          picker.focus();
+        },
+      },
+      "↺",
+    );
   const error = errorFor(setting, hex);
   const node = el(
     "div",
@@ -72,29 +91,30 @@ function colourField(
       "div",
       { class: "row" },
       el("label", { for: setting }, label),
-      el("div", { class: "colour-field" }, picker, hex),
+      el("div", { class: "colour-field" }, picker, hex, reset),
     ),
     error.node,
   );
   return {
     node,
     update(state: SessionState) {
-      if (!state.settings) return;
-      const colour = read(state.settings);
+      if (reset) reset.hidden = !automatic.isByHand(state);
+      error.update(state.error);
+      const colour = read(state);
+      if (colour === undefined) return;
       setValue(hex, colour.toUpperCase());
       if (/^#[0-9a-f]{6}$/i.test(colour)) setValue(picker, colour.toLowerCase());
-      error.update(state.error);
     },
   };
 }
 
-/** The brand colour, then the other four slots. */
+/** The brand colour, then the other four slots, which follow it until set by hand. */
 export const brandColours: MakeSection = (session) => {
   const fields = [
     colourField(
       "brandColour",
       copy.brandColour,
-      (settings) => settings.brandColour,
+      ({ settings }) => settings?.brandColour,
       (brandColour) => session.edit({ brandColour }),
       session,
     ),
@@ -102,12 +122,20 @@ export const brandColours: MakeSection = (session) => {
       colourField(
         `slotColours.${slot}`,
         copy.slotColours[slot],
-        (settings) => settings.slotColours[slot],
+        ({ settings, output }) => settings?.slotColours[slot] ?? output?.brandColours[slot],
         (colour) => {
           const { settings } = session.state;
           if (settings) session.edit({ slotColours: { ...settings.slotColours, [slot]: colour } });
         },
         session,
+        {
+          label: copy.automaticColour,
+          isByHand: ({ settings }) => settings?.slotColours[slot] !== undefined,
+          restore: () => {
+            const { [slot]: _byHand, ...others } = session.state.settings?.slotColours ?? {};
+            session.edit({ slotColours: others });
+          },
+        },
       ),
     ),
   ];

@@ -10,28 +10,20 @@ export type OtherSlot = (typeof OTHER_SLOTS)[number];
 export type Settings = {
   /** The `primary` slot, as #RRGGBB. */
   readonly brandColour: string;
-  /** The other brand slots, as #RRGGBB. */
-  readonly slotColours: Readonly<Record<OtherSlot, string>>;
+  /** Other brand slots set by hand, as #RRGGBB. A missing one is calculated from `brandColour`. */
+  readonly slotColours: Readonly<Partial<Record<OtherSlot, string>>>;
   readonly baseline: Baseline;
   readonly fonts: { readonly display: string; readonly body: string; readonly mono: string };
   readonly viewports: Readonly<Record<GridMode, number>>;
 };
 
-/** The step each slot's chosen colour sits at in the seed. */
-const chosenColour = (slot: string, step: number) =>
-  String(seed.core.get(`color.brand.${slot}.${step}`)!.$value);
 const family = (role: string) => String(seed.core.get(`font.family.${role}`)!.$value);
 const viewport = (mode: GridMode) => Number(seed.grid[mode].get("grid.viewport")!.$value);
 
 /** Read from the seed, so a default is never typed in twice. */
 export const DEFAULT_SETTINGS: Settings = {
-  brandColour: chosenColour("primary", 500),
-  slotColours: {
-    complementary: chosenColour("complementary", 200),
-    muted: chosenColour("muted", 500),
-    flipped: chosenColour("flipped", 400),
-    zany: chosenColour("zany", 200),
-  },
+  brandColour: String(seed.core.get("color.brand.primary.500")!.$value),
+  slotColours: {},
   baseline: 24,
   fonts: { display: family("display"), body: family("body"), mono: family("mono") },
   viewports: {
@@ -40,6 +32,14 @@ export const DEFAULT_SETTINGS: Settings = {
     Desktop: viewport("Desktop"),
     Wide: viewport("Wide"),
   },
+};
+
+/** The slots' defaults before they were calculated, so files saved then can be told apart. */
+export const EARLIER_SLOT_DEFAULTS: Readonly<Record<OtherSlot, string>> = {
+  complementary: "#E8C22E",
+  muted: "#846A92",
+  flipped: "#62B73C",
+  zany: "#C2E32A",
 };
 
 /** `setting` is the path to the bad setting. The message is for developers, not the panel. */
@@ -69,7 +69,9 @@ export function validateSettings(settings: Settings): void {
   const fonts: Partial<Settings["fonts"]> = settings.fonts ?? {};
   const viewports: Partial<Settings["viewports"]> = settings.viewports ?? {};
   checkColour("brandColour", brandColour);
-  for (const slot of OTHER_SLOTS) checkColour(`slotColours.${slot}`, slotColours[slot]);
+  for (const slot of OTHER_SLOTS) {
+    if (slotColours[slot] !== undefined) checkColour(`slotColours.${slot}`, slotColours[slot]);
+  }
   if (!BASELINES.includes(baseline)) {
     throw new SettingError("baseline", `${baseline} is not one of ${BASELINES.join(", ")}`);
   }

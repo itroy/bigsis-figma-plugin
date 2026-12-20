@@ -1,4 +1,11 @@
-import { DEFAULT_SETTINGS, generate, SettingError, type Settings } from "../generator";
+import {
+  DEFAULT_SETTINGS,
+  EARLIER_SLOT_DEFAULTS,
+  generate,
+  OTHER_SLOTS,
+  SettingError,
+  type Settings,
+} from "../generator";
 
 export type DataHost = Pick<DocumentNode, "getSharedPluginData" | "setSharedPluginData">;
 
@@ -6,26 +13,40 @@ export type DataHost = Pick<DocumentNode, "getSharedPluginData" | "setSharedPlug
 // settings saved before the plugin gets its final ID would be lost.
 const NAMESPACE = "bigsis";
 const KEY = "settings";
-const VERSION = 1;
+/** Version 1 saved all four slot colours, changed or not. From 2, only those set by hand. */
+const VERSION = 2;
 
 export function saveSettings(root: DataHost, settings: Settings): void {
   root.setSharedPluginData(NAMESPACE, KEY, JSON.stringify({ version: VERSION, settings }));
 }
 
-function parse(saved: string): Partial<Settings> {
+type Saved = { version?: number; settings?: Partial<Settings> };
+
+function parse(text: string): Saved {
   try {
-    return (JSON.parse(saved) as { settings?: Partial<Settings> } | null)?.settings ?? {};
+    return (JSON.parse(text) as Saved | null) ?? {};
   } catch {
     return {};
   }
 }
 
+/** The slot colours set by hand. */
+function slotsByHand({ version = 1, settings }: Saved): Settings["slotColours"] {
+  const saved = settings?.slotColours ?? {};
+  const slots = OTHER_SLOTS.filter((slot) => {
+    const untouched = String(saved[slot]).toUpperCase() === EARLIER_SLOT_DEFAULTS[slot];
+    return saved[slot] !== undefined && !(version < 2 && untouched);
+  });
+  return Object.fromEntries(slots.map((slot) => [slot, saved[slot]]));
+}
+
 /** Anything missing or broken in the file goes back to its default. */
 export function loadSettings(root: DataHost): Settings {
-  const saved = parse(root.getSharedPluginData(NAMESPACE, KEY));
+  const file = parse(root.getSharedPluginData(NAMESPACE, KEY));
+  const saved = file.settings ?? {};
   const settings = {
     brandColour: saved.brandColour ?? DEFAULT_SETTINGS.brandColour,
-    slotColours: { ...DEFAULT_SETTINGS.slotColours, ...saved.slotColours },
+    slotColours: slotsByHand(file),
     baseline: saved.baseline ?? DEFAULT_SETTINGS.baseline,
     fonts: { ...DEFAULT_SETTINGS.fonts, ...saved.fonts },
     viewports: { ...DEFAULT_SETTINGS.viewports, ...saved.viewports },

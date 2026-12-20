@@ -30,13 +30,29 @@ test("default settings reproduce the seed exactly", () => {
   expect(defaults.textStyles).toHaveLength(18);
 });
 
-test("a new brand colour changes only the primary ramp", () => {
-  const set = generate({ ...DEFAULT_SETTINGS, brandColour: "#4a63f0" });
-  expect(set.primitives.get("color.brand.primary.500")?.$value).toBe("#4A63F0");
+test("a new brand colour changes all five ramps, and nothing else", () => {
+  const set = generate({ ...DEFAULT_SETTINGS, brandColour: "#2563eb" });
+  expect(set.primitives.get("color.brand.primary.500")?.$value).toBe("#2563EB");
+  expect(set.brandColours).toEqual({
+    primary: "#2563EB",
+    complementary: "#E77929",
+    muted: "#59709D",
+    flipped: "#DA9C14",
+    zany: "#CBF31D",
+  });
   const changed = [...set.primitives]
     .filter(([path, token]) => token.$value !== defaults.primitives.get(path)?.$value)
     .map(([path]) => path);
-  expect(changed.filter((path) => !path.startsWith("color.brand.primary."))).toEqual([]);
+  expect(changed.every((path) => path.startsWith("color.brand."))).toBe(true);
+  for (const colour of Object.values(set.brandColours)) {
+    expect([...set.primitives.values()].map(({ $value }) => $value)).toContain(colour);
+  }
+});
+
+test("a colour set by hand stays when the brand colour changes", () => {
+  const slotColours = { muted: "#123456" };
+  const { brandColours } = generate({ ...DEFAULT_SETTINGS, brandColour: "#2563EB", slotColours });
+  expect(brandColours).toMatchObject({ complementary: "#E77929", muted: "#123456" });
 });
 
 test.each(["complementary", "muted", "flipped", "zany"] as const)("a new %s colour changes only its own ramp", (slot) => {
