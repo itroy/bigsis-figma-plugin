@@ -1070,6 +1070,30 @@
       "6xl": {
         "$value": 60,
         "$type": "fontSizes"
+      },
+      "7xl": {
+        "$value": 80,
+        "$type": "fontSizes"
+      },
+      "8xl": {
+        "$value": 100,
+        "$type": "fontSizes"
+      },
+      "9xl": {
+        "$value": 120,
+        "$type": "fontSizes"
+      },
+      "10xl": {
+        "$value": 140,
+        "$type": "fontSizes"
+      },
+      "11xl": {
+        "$value": 160,
+        "$type": "fontSizes"
+      },
+      "12xl": {
+        "$value": 180,
+        "$type": "fontSizes"
       }
     },
     "lineHeight": {
@@ -1115,6 +1139,30 @@
       },
       "6xl": {
         "$value": 72,
+        "$type": "lineHeights"
+      },
+      "7xl": {
+        "$value": 96,
+        "$type": "lineHeights"
+      },
+      "8xl": {
+        "$value": 120,
+        "$type": "lineHeights"
+      },
+      "9xl": {
+        "$value": 144,
+        "$type": "lineHeights"
+      },
+      "10xl": {
+        "$value": 168,
+        "$type": "lineHeights"
+      },
+      "11xl": {
+        "$value": 192,
+        "$type": "lineHeights"
+      },
+      "12xl": {
+        "$value": 216,
         "$type": "lineHeights"
       }
     },
@@ -1184,6 +1232,30 @@
       "6xl": {
         "$value": 24,
         "$type": "spacing"
+      },
+      "7xl": {
+        "$value": 24,
+        "$type": "spacing"
+      },
+      "8xl": {
+        "$value": 24,
+        "$type": "spacing"
+      },
+      "9xl": {
+        "$value": 24,
+        "$type": "spacing"
+      },
+      "10xl": {
+        "$value": 24,
+        "$type": "spacing"
+      },
+      "11xl": {
+        "$value": 24,
+        "$type": "spacing"
+      },
+      "12xl": {
+        "$value": 24,
+        "$type": "spacing"
       }
     }
   },
@@ -1198,6 +1270,56 @@
         "letterSpacing": "{font.letterSpacing.tighter}"
       },
       "$description": "Hero and marketing headlines only. One per screen."
+    },
+    "display-2xl": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.family.display}",
+        "fontWeight": "{font.weight.bold}",
+        "fontSize": "{font.size.8xl}",
+        "lineHeight": "{font.lineHeight.8xl}",
+        "letterSpacing": "{font.letterSpacing.tighter}"
+      }
+    },
+    "display-3xl": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.family.display}",
+        "fontWeight": "{font.weight.bold}",
+        "fontSize": "{font.size.9xl}",
+        "lineHeight": "{font.lineHeight.9xl}",
+        "letterSpacing": "{font.letterSpacing.tighter}"
+      }
+    },
+    "display-4xl": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.family.display}",
+        "fontWeight": "{font.weight.bold}",
+        "fontSize": "{font.size.10xl}",
+        "lineHeight": "{font.lineHeight.10xl}",
+        "letterSpacing": "{font.letterSpacing.tighter}"
+      }
+    },
+    "display-5xl": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.family.display}",
+        "fontWeight": "{font.weight.bold}",
+        "fontSize": "{font.size.11xl}",
+        "lineHeight": "{font.lineHeight.11xl}",
+        "letterSpacing": "{font.letterSpacing.tighter}"
+      }
+    },
+    "display-6xl": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.family.display}",
+        "fontWeight": "{font.weight.bold}",
+        "fontSize": "{font.size.12xl}",
+        "lineHeight": "{font.lineHeight.12xl}",
+        "letterSpacing": "{font.letterSpacing.tighter}"
+      }
     },
     "heading-xl": {
       "$type": "typography",

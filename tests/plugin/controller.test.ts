@@ -130,7 +130,9 @@ test("applying also writes the text styles, and a missing weight blocks nothing"
   const { receive, posted, text } = open();
   const settings = { ...blue, fonts: { ...blue.fonts, display: "Regular Only" } };
   await receive({ type: "preview", id: 1, settings });
-  expect(posted.at(-1)).toMatchObject({ plan: { textStyles: { missing: [{ name: "Display" }, {}, {}, {}, {}] } } });
+  // Six Display styles and four Heading styles.
+  const missing = [{ name: "Display" }, ...Array(9).fill({})];
+  expect(posted.at(-1)).toMatchObject({ plan: { textStyles: { missing } } });
   await receive({ type: "apply", id: 1 });
   expect(posted.at(-1)).toMatchObject({ type: "applied", failures: [], plan: { textStyles: { created: [] } } });
   expect(text.find("Body/MD").fontName.family).toBe("Inter");

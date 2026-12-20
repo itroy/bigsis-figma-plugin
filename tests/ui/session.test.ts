@@ -158,7 +158,7 @@ test("the font families reach the panel and survive an edit", async () => {
 test("text styles count as new, and a missing weight doesn't hold Apply back", async () => {
   const { session, settle } = await open();
   const { plan } = session.state;
-  expect(countChanges(plan!).created).toBe(plan!.created.length + plan!.newModes.length + 12);
+  expect(countChanges(plan!).created).toBe(plan!.created.length + plan!.newModes.length + 17);
   session.edit({ fonts: { ...DEFAULT_SETTINGS.fonts, display: "Regular Only" } });
   await settle();
   expect(session.canApply()).toBe(true);

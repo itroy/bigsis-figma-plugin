@@ -27,7 +27,7 @@ test("default settings reproduce the seed exactly", () => {
   for (const mode of GRID_MODES) {
     expect(without(defaults.grid[mode], /^grid\.span\.\d+$/)).toEqual(seed.grid[mode]);
   }
-  expect(defaults.textStyles).toHaveLength(12);
+  expect(defaults.textStyles).toHaveLength(17);
 });
 
 test("a new brand colour changes only the primary ramp", () => {

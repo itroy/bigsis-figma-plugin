@@ -5,7 +5,7 @@ Logged 2026-12-20 from Troy's notes after testing the plugin in Figma.
 | # | Troy's note | Status |
 |---|---|---|
 | 1 | `grid/column`: update to "count", as this is the label used in Figma | Built on `feature/grid-count`; check in Figma |
-| 2 | `display/heading/2xl-6xl`: add display/heading 2xl to 6xl sizing based on calculations | Needs Troy's answers |
+| 2 | `display/heading/2xl-6xl`: add display/heading 2xl to 6xl sizing based on calculations | Built on `feature/display-sizes`; check in Figma |
 | 3 | `colour/brand/primary`: allow users to select the shade used for primary; show these colours in the panel and allow users to customise them | Needs Troy's answers, then a design |
 | 4 | Hide primitives from fill and stroke: only semantic colours are shown when picking from the colour library | Built on `feature/hide-primitives`; check in Figma |
 
@@ -15,17 +15,10 @@ The sync matches by name, so a plain rename would create a second variable and
 leave designs linked to the old one. The existing variable has to be renamed in
 place, which keeps its ID.
 
-## 2. Display and heading sizes
+## 2. Display sizes
 
-`font/size/2xl` to `6xl` already exist as variables (24, 30, 36, 48, 60). The
-text styles use them as Heading/MD 2xl, Heading/LG 3xl, Heading/XL 4xl and
-Display 6xl. Nothing uses 5xl.
-
-Open questions:
-
-- Is this new text styles, and under which names?
-- Do they use the existing sizes, or new ones from a calculation? Choosing a
-  type-scale method is a version 1 non-goal in the spec.
+Decided by Troy 2026-12-20: new sizes 7xl to 12xl, used by Display/2XL to 6XL.
+The values and the rule are in spec section 4.
 
 ## 3. Brand shades in the panel
 
@@ -51,3 +44,4 @@ until they have one. Best decided together with item 3.
    pickers, and layers already using one keep their colour.
 2. `grid/columns` becomes `grid/count`, and a layout grid linked to it stays linked.
 3. The layout grid's Count field offers `grid/count`.
+4. Display/2XL to 6XL look right. The largest is 180px at baseline 24, 360px at 48.

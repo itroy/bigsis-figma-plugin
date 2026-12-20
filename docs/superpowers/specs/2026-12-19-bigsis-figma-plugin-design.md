@@ -168,6 +168,16 @@ Settings saved inside the Figma file (plugin data on the document)
   scale to whole pixels at every option.
 - Font sizes are rounded to the nearest whole pixel. This is the single declared
   rounding rule for scale values, and the panel shows it.
+- Display sizes `7xl` to `12xl` follow the baseline (decided 2026-12-20): line
+  heights are 4 to 9 baseline units, and the font size is the line height ÷ 1.2,
+  the same as `6xl`. At baseline 24:
+
+  | Size | 7xl | 8xl | 9xl | 10xl | 11xl | 12xl |
+  |---|---|---|---|---|---|---|
+  | Line height | 96 | 120 | 144 | 168 | 192 | 216 |
+  | Font size | 80 | 100 | 120 | 140 | 160 | 180 |
+
+  Every size comes out whole at every baseline option. Space-after is one unit.
 - Rhythm fractions (`half`, `third`, `quarter`, `eighth`) and `space.half` keep
   exact decimal values when they don't come out whole (for example, `eighth` =
   2.25 at baseline 18). Tested in the same pass as half-pixel margins.
@@ -184,6 +194,8 @@ Settings saved inside the Figma file (plugin data on the document)
   font family, weight, size, line height and letter spacing are **bound to the
   variables** where Figma allows it, so later variable changes flow into the
   styles.
+- `Display/2XL` to `Display/6XL` use sizes `8xl` to `12xl`, with Display's font,
+  weight and letter spacing. `Display` stays at `6xl`, and no style uses `7xl`.
 - Fonts must be loaded before a text style can change. If a chosen family lacks
   a weight a style needs (for example, no "Semi Bold"), the panel names the style
   and weight. That style is left unchanged and nothing else is blocked.

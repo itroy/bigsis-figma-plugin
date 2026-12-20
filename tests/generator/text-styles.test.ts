@@ -6,6 +6,11 @@ import { flattenTokens } from "../../src/generator/tokens";
 test("names follow the spec", () => {
   expect(textStyles(seed.core).map((style) => style.name)).toEqual([
     "Display",
+    "Display/2XL",
+    "Display/3XL",
+    "Display/4XL",
+    "Display/5XL",
+    "Display/6XL",
     "Heading/XL",
     "Heading/LG",
     "Heading/MD",
@@ -32,6 +37,20 @@ test("styles keep aliases and text case", () => {
     lineHeight: "{font.lineHeight.2xs}",
     letterSpacing: "{font.letterSpacing.wider}",
   });
+});
+
+test("Display/2XL to 6XL look like Display, at 8xl to 12xl", () => {
+  const styles = new Map(textStyles(seed.core).map((style) => [style.name, style]));
+  const { name: _name, path: _path, description: _description, ...display } = styles.get("Display")!;
+  for (let step = 2; step <= 6; step++) {
+    expect(styles.get(`Display/${step}XL`)).toEqual({
+      ...display,
+      name: `Display/${step}XL`,
+      path: `text.display-${step}xl`,
+      fontSize: `{font.size.${step + 6}xl}`,
+      lineHeight: `{font.lineHeight.${step + 6}xl}`,
+    });
+  }
 });
 
 test("a text token without a style name is named", () => {
