@@ -50,3 +50,11 @@ item 3 gave them semantic colours.
 7. The Display folder lists LG, XL, 2XL … 6XL in order after Apply, and the next
    preview no longer lists the order as a change. This relies on Figma returning
    styles in the order the panel shows them, which its docs don't promise.
+
+## Found along the way
+
+- Text on the brand colour's own Dark fill (`fg/on-brand-primary` on
+  `brand/primary/fill`) can fall below AA for about 5% of brand colours, at worst
+  3.75:1 (`#BB22FF`). Colours set by hand in the other four pickers can do the
+  same. The default purple passes. Not fixed: the plugin would have to change or
+  warn about a colour the designer chose.
