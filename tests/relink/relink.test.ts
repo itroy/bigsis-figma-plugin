@@ -47,6 +47,23 @@ test("earlier names lead to today's", () => {
   expect(namesHere("grid/columns")[1]).toBe("grid/count");
 });
 
+test.each([
+  ["Display", "Display"],
+  ["Display", "Display/LG"],
+  ["Display/LG", "Display"],
+  ["Display/LG", "Display/LG"],
+])("text in the other file's %s moves to this file's %s", async (theirs, ours) => {
+  file.oldText.find("Display/LG").name = theirs;
+  const to = file.text.find("Display/LG");
+  to.name = ours;
+  const layer = file.textLayer([{ characters: "Hi", textStyleId: oldStyle(theirs) }]);
+  file.page.children = [layer];
+  const { plan, failures } = await relink();
+  expect(plan).toMatchObject({ textStyles: 1, unmatched: [] });
+  expect(failures).toEqual([]);
+  expect(layer.getStyledTextSegments(["textStyleId"])[0]!.textStyleId).toBe(to.id);
+});
+
 test("scanning changes nothing and counts what would move", async () => {
   file.page.children = [
     file.layer("FRAME", {

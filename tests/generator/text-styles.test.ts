@@ -5,7 +5,7 @@ import { flattenTokens } from "../../src/generator/tokens";
 
 test("names follow the spec", () => {
   expect(textStyles(seed.core).map((style) => style.name)).toEqual([
-    "Display",
+    "Display/LG",
     "Display/XL",
     "Display/2XL",
     "Display/3XL",
@@ -40,9 +40,9 @@ test("styles keep aliases and text case", () => {
   });
 });
 
-test("Display/XL to 6XL look like Display, at 7xl to 12xl", () => {
+test("Display/XL to 6XL look like Display/LG, at 7xl to 12xl", () => {
   const styles = new Map(textStyles(seed.core).map((style) => [style.name, style]));
-  const { name: _name, path: _path, description: _description, ...display } = styles.get("Display")!;
+  const { name: _name, path: _path, description: _description, ...display } = styles.get("Display/LG")!;
   ["XL", "2XL", "3XL", "4XL", "5XL", "6XL"].forEach((size, i) => {
     expect(styles.get(`Display/${size}`)).toEqual({
       ...display,

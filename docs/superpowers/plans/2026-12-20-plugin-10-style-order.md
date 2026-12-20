@@ -12,4 +12,4 @@
 - [x] Show it in the change preview.
 - [x] Update the spec.
 
-**Open:** whether `Display` is renamed so it can sit in the `Display/` folder. Troy decides.
+**Then:** `Display` is renamed to `Display/LG` in step 11, so it can sit in the folder.

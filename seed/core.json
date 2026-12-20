@@ -1236,7 +1236,7 @@
     }
   },
   "text": {
-    "display": {
+    "display-lg": {
       "$type": "typography",
       "$value": {
         "fontFamily": "{font.family.display}",

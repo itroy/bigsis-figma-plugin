@@ -18,7 +18,8 @@ export type TextStyleField =
 
 export type TextStylePlan = {
   created: string[];
-  changed: { name: string; fields: TextStyleField[] }[];
+  /** `renamedFrom` is the name in the file, when that is one we have since changed. */
+  changed: { name: string; renamedFrom?: string; fields: TextStyleField[] }[];
   /** Left unchanged: the chosen font has no such weight, or isn't installed. */
   missing: { name: string; role: FontRole; family: string; weight: string }[];
   /** Folders whose styles are out of order in Figma's list. "" is the top level. */
@@ -78,11 +79,31 @@ function differingFields(
   });
 }
 
-/** By name. Figma allows two styles with one name; the first is ours. */
-async function readStyles(api: TextPort): Promise<Map<string, TextStyle>> {
+/** Styles we have renamed. They are renamed in the file too, so text using them stays linked. */
+const RENAMED: ReadonlyMap<string, string> = new Map([["Display", "Display/LG"]]);
+
+/** The names to look for in this file, best first. */
+export function styleNamesHere(name: string): string[] {
+  const today = RENAMED.get(name);
+  return today ? [name, today] : [name];
+}
+
+/**
+ * By name. Figma allows two styles with one name; the first is ours. A style
+ * still under an earlier name is listed under today's, unless the file has both.
+ */
+export async function readStyles(
+  api: Pick<TextPort, "getLocalTextStylesAsync">,
+): Promise<Map<string, TextStyle>> {
   const styles = new Map<string, TextStyle>();
   for (const style of await api.getLocalTextStylesAsync()) {
     if (!styles.has(style.name)) styles.set(style.name, style);
+  }
+  for (const [from, to] of RENAMED) {
+    const earlier = styles.get(from);
+    if (!earlier || styles.has(to)) continue;
+    styles.delete(from);
+    styles.set(to, earlier);
   }
   return styles;
 }
@@ -96,11 +117,12 @@ function outOfOrder(
   styles: ReadonlyMap<string, TextStyle>,
 ): Map<string, TextStyle[]> {
   const listed = [...styles.values()];
+  // The map lists a style found under an earlier name last, so it is left out until renamed.
   const folders = new Map<string, TextStyle[]>();
   for (const { name } of desired) {
     const style = styles.get(name);
     const folder = name.slice(0, Math.max(0, name.lastIndexOf("/")));
-    if (style) folders.set(folder, [...(folders.get(folder) ?? []), style]);
+    if (style?.name === name) folders.set(folder, [...(folders.get(folder) ?? []), style]);
   }
   for (const [folder, wanted] of folders) {
     const places = wanted.map((style) => listed.indexOf(style));
@@ -135,7 +157,8 @@ export async function planTextStyles(
     else if (!style) plan.created.push(name);
     else {
       const fields = differingFields(style, wanted, variables, usable);
-      if (fields.length) plan.changed.push({ name, fields });
+      const renamed = style.name !== name && { renamedFrom: style.name };
+      if (renamed || fields.length) plan.changed.push({ name, ...renamed, fields });
       else plan.unchanged++;
     }
   }
@@ -224,11 +247,8 @@ export async function applyTextStyles(
 
   for (const wanted of ready) {
     try {
-      let style = styles.get(wanted.name);
-      if (!style) {
-        style = api.createTextStyle();
-        style.name = wanted.name;
-      }
+      const style = styles.get(wanted.name) ?? api.createTextStyle();
+      if (style.name !== wanted.name) style.name = wanted.name;
       const usable = (key: string) => result.variables.has(key);
       const fields = differingFields(style, wanted, result.variables, usable);
       if (fields.length) write(style, wanted, fields, result.variables);

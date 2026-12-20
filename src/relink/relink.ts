@@ -1,7 +1,7 @@
 import { messageOf } from "../sync/apply";
 import { variableKey } from "../sync/desired";
 import { readFileState, type VariablesPort } from "../sync/plan";
-import type { TextPort } from "../sync/text-styles";
+import { readStyles, styleNamesHere, type TextPort } from "../sync/text-styles";
 import { findLinks, type BindPort, type Link } from "./links";
 import { namesHere } from "./names";
 
@@ -95,10 +95,7 @@ async function makeMatcher(port: RelinkPort) {
     (await port.variables.getLocalVariableCollectionsAsync()).map(({ id }) => id),
   );
   const localVariables = new Set((await port.variables.getLocalVariablesAsync()).map(({ id }) => id));
-  const localStyles = new Map<string, TextStyle>();
-  for (const style of await port.text.getLocalTextStylesAsync()) {
-    if (!localStyles.has(style.name)) localStyles.set(style.name, style);
-  }
+  const localStyles = await readStyles(port.text);
 
   // Something from a file that is gone may come back as nothing, or as an error.
   const collection = remember((id) =>
@@ -147,7 +144,12 @@ async function makeMatcher(port: RelinkPort) {
     }
     const from = await style(link.id);
     if (from && !from.remote) return "ours";
-    const to = link.kind === "textStyle" && from && localStyles.get(from.name);
+    const to =
+      link.kind === "textStyle" &&
+      from &&
+      styleNamesHere(from.name)
+        .map((name) => localStyles.get(name))
+        .find((candidate) => candidate);
     if (!to) return { unmatched: "style", name: from?.name ?? link.id };
     return { count: "textStyles", to: to.id, move: () => link.move(to) };
   }

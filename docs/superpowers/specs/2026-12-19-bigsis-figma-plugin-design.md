@@ -129,7 +129,7 @@ Settings saved inside the Figma file (plugin data on the document)
   **Grid** (Mobile/Tablet/Desktop/Wide modes).
 - A variable is matched by collection name + variable name. If it exists, its
   values are updated. If it doesn't, it's created.
-- When Big Sis renames one of its own variables, the one in the file is renamed
+- When Big Sis renames one of its own variables or text styles, the one in the file is renamed
   in place, so its ID and every link to it survive. The preview shows the
   rename. If the file holds both names, the earlier one is flagged as no longer
   used. So far: `grid/columns` became `grid/count`, Figma's own label
@@ -196,16 +196,18 @@ Settings saved inside the Figma file (plugin data on the document)
 - Three font settings feed `font/family/display`, `font/family/body` and
   `font/family/mono`.
 - The font list comes from the fonts available in Figma.
-- Text styles (Display, Heading/XL … Code) are created or updated by name. Their
+- Text styles (Display/LG, Heading/XL … Code) are created or updated by name. Their
   font family, weight, size, line height and letter spacing are **bound to the
   variables** where Figma allows it, so later variable changes flow into the
   styles.
-- `Display/XL` to `Display/6XL` use sizes `7xl` to `12xl`, with Display's font,
-  weight and letter spacing. `Display` stays at `6xl`.
+- `Display/XL` to `Display/6XL` use sizes `7xl` to `12xl`, with the font,
+  weight and letter spacing of `Display/LG`, which uses `6xl`.
+- `Display` became `Display/LG` (decided 2026-12-20), so the whole family sits in
+  one folder. It is renamed in place, like a variable, and relinking matches the
+  earlier name.
 - Styles are listed in Figma in the spec's order within each folder (decided
   2026-12-20). The preview shows when a folder will be put in order. A
-  designer's own styles are never moved. Figma can't order a style against a
-  folder, so `Display` itself sits outside the `Display/` folder.
+  designer's own styles are never moved.
 - Fonts must be loaded before a text style can change. If a chosen family lacks
   a weight a style needs (for example, no "Semi Bold"), the panel names the style
   and weight. That style is left unchanged and nothing else is blocked.
@@ -293,6 +295,7 @@ Text styles match by name. If there is no match, earlier names are tried:
 | `brand/hero/{part}` | `brand/primary/{part}` |
 | `fg/on-brand-hero` | `fg/on-brand-primary` |
 | `grid/columns` | `grid/count` |
+| `Display` (text style) | `Display/LG` |
 
 Checked against all 22 versions of the earlier generator's
 `figma-variables.json`: with these, every name matches except

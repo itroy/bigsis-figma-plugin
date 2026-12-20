@@ -63,14 +63,20 @@ function contents(plan: FilePlan): HTMLElement[] {
   const multiMode = (collection: string) => collection === "Semantic" || collection === "Grid";
   const changed = plan.changed.flatMap((change) => changedRows(change, multiMode(change.collection)));
   const { textStyles } = plan;
-  const changedStyles = textStyles.changed.map(({ name, fields }) =>
-    el(
+  const changedStyles = textStyles.changed.map(({ name, renamedFrom, fields }) => {
+    const details = fields.map((field) => copy.textStyleFields[field]).join(", ");
+    const rename = renamedFrom && [
+      valueText(renamedFrom),
+      el("span", { class: "arrow" }, "→"),
+      valueText(details ? `${name}, ${details}` : name),
+    ];
+    return el(
       "li",
       { class: "change" },
       variableName(name),
-      el("span", { class: "diff" }, fields.map((field) => copy.textStyleFields[field]).join(", ")),
-    ),
-  );
+      el("span", { class: "diff" }, ...(rename || [details])),
+    );
+  });
   const reordered = textStyles.reordered.map((folder) =>
     el(
       "li",

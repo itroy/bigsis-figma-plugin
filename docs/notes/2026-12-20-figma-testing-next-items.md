@@ -46,6 +46,7 @@ item 3 gave them semantic colours.
 4. Display/XL to 6XL look right, with a line height of 95%. The largest is 229px at
    baseline 24, 458px at 48.
 5. The four new pickers work, and `brand/muted/fill` and the rest appear in the colour picker.
-6. The Display folder lists XL, 2XL … 6XL in order after Apply, and the next preview
-   no longer lists the order as a change. This relies on Figma returning styles in
-   the order the panel shows them, which its docs don't promise.
+6. `Display` becomes `Display/LG`, and text using it stays linked.
+7. The Display folder lists LG, XL, 2XL … 6XL in order after Apply, and the next
+   preview no longer lists the order as a change. This relies on Figma returning
+   styles in the order the panel shows them, which its docs don't promise.

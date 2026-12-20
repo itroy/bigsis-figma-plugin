@@ -164,7 +164,7 @@ test("text styles count as new, and a missing weight doesn't hold Apply back", a
   expect(session.canApply()).toBe(true);
   session.apply();
   await settle();
-  expect(session.state.plan!.textStyles.missing[0]).toMatchObject({ name: "Display", weight: "Bold" });
+  expect(session.state.plan!.textStyles.missing[0]).toMatchObject({ name: "Display/LG", weight: "Bold" });
   expect(session.canApply()).toBe(false);
 });
 
