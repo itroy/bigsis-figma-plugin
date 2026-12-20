@@ -90,6 +90,7 @@ export async function applySync(
 
   for (const { wanted, variable, modeIds } of pending) {
     try {
+      if (variable.name !== wanted.name) variable.name = wanted.name;
       if (!sameScopes(variable.scopes, wanted.scopes)) variable.scopes = [...wanted.scopes];
       if (!sameDescription(variable, wanted)) variable.description = wanted.description!;
       for (const [mode, value] of Object.entries(wanted.values)) {

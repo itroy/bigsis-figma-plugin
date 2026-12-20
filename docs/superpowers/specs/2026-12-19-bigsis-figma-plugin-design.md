@@ -129,6 +129,11 @@ Settings saved inside the Figma file (plugin data on the document)
   **Grid** (Mobile/Tablet/Desktop/Wide modes).
 - A variable is matched by collection name + variable name. If it exists, its
   values are updated. If it doesn't, it's created.
+- When Big Sis renames one of its own variables, the one in the file is renamed
+  in place, so its ID and every link to it survive. The preview shows the
+  rename. If the file holds both names, the earlier one is flagged as no longer
+  used. So far: `grid/columns` became `grid/count`, Figma's own label
+  (decided 2026-12-20).
 - Collections and modes are also matched by name, then created if missing.
 - Aliases (one variable pointing at another) are written as aliases, not as
   copied values, so changes flow through.
@@ -257,8 +262,7 @@ whole current page when nothing is selected. Hidden and locked layers count.
   layer selected inside a Dark frame gets Dark itself, so it looks the same.
 
 **How a match is made:** same collection name, same variable name, same type.
-Text styles match by name. If there is no match, the earlier generator's names
-are tried:
+Text styles match by name. If there is no match, earlier names are tried:
 
 | Earlier name | Name here |
 |---|---|
@@ -266,6 +270,7 @@ are tried:
 | `color/brand/{step}` | `color/brand/primary/{step}` |
 | `brand/hero/{part}` | `brand/primary/{part}` |
 | `fg/on-brand-hero` | `fg/on-brand-primary` |
+| `grid/columns` | `grid/count` |
 
 Checked against all 22 versions of the earlier generator's
 `figma-variables.json`: with these, every name matches except

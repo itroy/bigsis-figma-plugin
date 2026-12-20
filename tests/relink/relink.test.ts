@@ -44,6 +44,7 @@ test("earlier names lead to today's", () => {
   expect(namesHere("color/brand/950")[1]).toBe("color/brand/primary/950");
   expect(namesHere("brand/hero/surface")[1]).toBe("brand/primary/surface");
   expect(namesHere("fg/on-brand-hero")[1]).toBe("fg/on-brand-primary");
+  expect(namesHere("grid/columns")[1]).toBe("grid/count");
 });
 
 test("scanning changes nothing and counts what would move", async () => {

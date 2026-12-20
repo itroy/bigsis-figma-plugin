@@ -20,6 +20,8 @@ export type VariableRef = { collection: string; name: string };
 /** `before` and `after` are for display: a hex, a number, text or an alias's name. */
 export type ValueChange = { mode: string; before: string; after: string };
 export type VariableChange = VariableRef & {
+  /** Its name in the file, when that is one we have since changed. */
+  renamedFrom?: string;
   values: ValueChange[];
   details: ("scopes" | "description")[];
 };
@@ -41,7 +43,15 @@ export type SyncPlan = {
 export const hasChanges = (plan: SyncPlan): boolean =>
   [plan.newCollections, plan.newModes, plan.created, plan.changed].some((list) => list.length > 0);
 
-/** What the file holds now, by collection name and variable key. */
+/** Variables we have renamed, by key. They are renamed in the file too, so links to them hold. */
+const RENAMED = [
+  { from: variableKey("Grid", "grid/columns"), to: variableKey("Grid", "grid/count") },
+];
+
+/**
+ * What the file holds now, by collection name and variable key. A variable
+ * still under an earlier name is listed under today's.
+ */
 export type FileState = {
   collections: Map<string, VariableCollection>;
   variables: Map<string, Variable>;
@@ -60,6 +70,13 @@ export async function readFileState(api: VariablesPort): Promise<FileState> {
   for (const variable of await api.getLocalVariablesAsync()) {
     const collection = nameById.get(variable.variableCollectionId);
     if (collection) variables.set(variableKey(collection, variable.name), variable);
+  }
+  for (const { from, to } of RENAMED) {
+    const earlier = variables.get(from);
+    // With both in the file, the earlier one is left to be flagged as unused.
+    if (!earlier || variables.has(to)) continue;
+    variables.delete(from);
+    variables.set(to, earlier);
   }
   return { collections, variables };
 }
@@ -207,8 +224,10 @@ export async function planSync(api: VariablesPort, desired: DesiredCollection[])
       const details: VariableChange["details"] = [];
       if (!sameScopes(variable.scopes, wanted.scopes)) details.push("scopes");
       if (!sameDescription(variable, wanted)) details.push("description");
-      if (values.length || details.length) plan.changed.push({ collection, name, values, details });
-      else plan.unchanged++;
+      const renamed = variable.name !== name && { renamedFrom: variable.name };
+      if (renamed || values.length || details.length) {
+        plan.changed.push({ collection, name, ...renamed, values, details });
+      } else plan.unchanged++;
     }
   }
 
@@ -216,9 +235,9 @@ export async function planSync(api: VariablesPort, desired: DesiredCollection[])
   const ours = new Set(desired.map((collection) => collection.name));
   for (const [collection, { id }] of file.collections) {
     if (!ours.has(collection)) continue;
-    for (const variable of file.variables.values()) {
+    for (const [key, variable] of file.variables) {
       if (variable.variableCollectionId !== id) continue;
-      if (!produced.has(variableKey(collection, variable.name))) {
+      if (!produced.has(key)) {
         plan.unused.push({ collection, name: variable.name });
       }
     }

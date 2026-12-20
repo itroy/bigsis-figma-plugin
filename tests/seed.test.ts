@@ -51,7 +51,7 @@ test.each([
   ["wide", 12],
 ] as const)("every alias resolves in grid/%s (%i columns)", (mode, columns) => {
   const spans = new Set(Array.from({ length: columns }, (_, i) => `grid.span.${i + 1}`));
-  expect(grid[mode].get("grid.columns")?.$value).toBe(columns);
+  expect(grid[mode].get("grid.count")?.$value).toBe(columns);
   expect(checkAliases(grid[mode], merge(core, grid[mode]), spans)).toEqual([]);
 });
 

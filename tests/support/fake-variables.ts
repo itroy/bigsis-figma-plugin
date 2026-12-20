@@ -90,13 +90,23 @@ export class FakeVariables implements VariablesPort {
     const valuesByMode: Record<string, VariableValue> = {};
     let scopes: VariableScope[] = ["ALL_SCOPES"];
     let description = "";
+    let current = name;
+    const siblings = () => this.variables.filter((v) => v.variableCollectionId === collection.id);
     const write = () => {
       if (this.options.refuse?.includes(name)) throw new Error("in set: refused");
       this.writes++;
     };
     const variable = {
       id: this.id("variable"),
-      name,
+      get name() {
+        return current;
+      },
+      set name(next: string) {
+        const taken = siblings().some((v) => v.name === next);
+        if (taken) throw new Error(`in set_name: duplicate variable name ${next}`);
+        write();
+        current = next;
+      },
       remote: false,
       variableCollectionId: collection.id,
       resolvedType,

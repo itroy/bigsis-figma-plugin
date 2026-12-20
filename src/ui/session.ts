@@ -37,7 +37,11 @@ const PREVIEW_DELAY = 200;
 
 export const countChanges = (plan: FilePlan) => ({
   changed:
-    plan.changed.reduce((sum, { values, details }) => sum + values.length + details.length, 0) +
+    plan.changed.reduce(
+      (sum, { renamedFrom, values, details }) =>
+        sum + (renamedFrom ? 1 : 0) + values.length + details.length,
+      0,
+    ) +
     plan.textStyles.changed.length,
   created: plan.created.length + plan.newModes.length + plan.textStyles.created.length,
   unused: plan.unused.length,

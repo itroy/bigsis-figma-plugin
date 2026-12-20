@@ -20,8 +20,10 @@ function valueText(value: string): HTMLElement {
   return node;
 }
 
-function changedRows({ name, values, details }: VariableChange, showMode: boolean): HTMLElement[] {
-  const rows = values.map(({ mode, before, after }) =>
+function changedRows(change: VariableChange, showMode: boolean): HTMLElement[] {
+  const { name, renamedFrom, values, details } = change;
+  const rename = renamedFrom ? [{ mode: "", before: renamedFrom, after: name }] : [];
+  const rows = [...rename, ...values].map(({ mode, before, after }) =>
     el(
       "li",
       { class: "change" },
@@ -29,7 +31,7 @@ function changedRows({ name, values, details }: VariableChange, showMode: boolea
       el(
         "span",
         { class: "diff" },
-        showMode ? el("em", {}, mode) : undefined,
+        showMode && mode ? el("em", {}, mode) : undefined,
         valueText(before),
         el("span", { class: "arrow" }, "→"),
         valueText(after),

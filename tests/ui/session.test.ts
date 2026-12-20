@@ -114,6 +114,17 @@ test("applying empties the plan; changing a setting fills it again", async () =>
   expect(countChanges(session.state.plan!)).toEqual({ changed: 11, created: 0, unused: 0 });
 });
 
+test("a rename counts as one change", async () => {
+  const { session, settle, variables } = await open();
+  session.apply();
+  await settle();
+  variables.find("Grid", "grid/count").name = "grid/columns";
+  session.edit({});
+  await settle();
+  expect(countChanges(session.state.plan!)).toEqual({ changed: 1, created: 0, unused: 0 });
+  expect(session.canApply()).toBe(true);
+});
+
 test("if the file changed before Apply, the panel says so and waits for another press", async () => {
   const { session, settle, variables } = await open();
   variables.createVariableCollection("Primitives");

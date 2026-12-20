@@ -107,6 +107,46 @@ test("primitive colours from an earlier Apply are hidden in place", async () => 
   expect(api.find("Primitives", "color/brand/primary/500")).toMatchObject({ id, scopes: [] });
 });
 
+test("the column count from an earlier Apply is renamed in place", async () => {
+  const { api } = await applied();
+  const count = api.find("Grid", "grid/count");
+  const { id } = count;
+  count.name = "grid/columns";
+
+  const plan = await planSync(api, desired());
+  expect(plan.changed).toEqual([
+    { collection: "Grid", name: "grid/count", renamedFrom: "grid/columns", values: [], details: [] },
+  ]);
+  expect([plan.created, plan.unused]).toEqual([[], []]);
+
+  await applySync(api, desired());
+  expect(api.find("Grid", "grid/count").id).toBe(id);
+  expect(hasChanges(await planSync(api, desired()))).toBe(false);
+});
+
+test("with both names in the file, the earlier one is flagged and left alone", async () => {
+  const { api } = await applied();
+  const grid = api.collections.find(({ name }) => name === "Grid")!;
+  const earlier = api.createVariable("grid/columns", grid, "FLOAT");
+  // Figma may list them in either order.
+  api.variables.unshift(api.variables.pop()!);
+  const plan = await planSync(api, desired());
+  expect(plan.changed).toEqual([]);
+  expect(plan.unused).toEqual([{ collection: "Grid", name: "grid/columns" }]);
+  await applySync(api, desired());
+  expect(earlier.name).toBe("grid/columns");
+});
+
+test("the same name in another collection is not renamed", async () => {
+  const { api } = await applied();
+  const own = api.createVariable("grid/columns", api.collections[0]!, "FLOAT");
+  expect((await planSync(api, desired())).unused).toEqual([
+    { collection: "Primitives", name: "grid/columns" },
+  ]);
+  await applySync(api, desired());
+  expect(own.name).toBe("grid/columns");
+});
+
 test("variables we no longer produce are reported and kept", async () => {
   const { api } = await applied();
   const own = api.createVariable("my/own", api.collections[0]!, "FLOAT");
