@@ -45,11 +45,11 @@ test("a new file gets every text style, with the seed's values", async () => {
 test("family, weight, size and line height are bound to the variables", async () => {
   const { variables, text, apply } = newFile();
   await apply();
-  expect(boundTo(variables, text.find("Display"))).toEqual({
+  expect(boundTo(variables, text.find("Heading/XL"))).toEqual({
     fontFamily: "font/family/display",
     fontStyle: "font/weight/bold",
-    fontSize: "font/size/6xl",
-    lineHeight: "font/lineHeight/6xl",
+    fontSize: "font/size/4xl",
+    lineHeight: "font/lineHeight/4xl",
   });
 });
 
@@ -129,6 +129,27 @@ test("after reopening, a style can still be let go of its old font", async () =>
   text.reopen();
   expect((await apply(withDisplay("Regular Only"))).failures).toEqual([]);
   expect(text.find("Display").fontName).toEqual({ family: "Roboto", style: "Bold" });
+});
+
+test("display line heights are a percentage, so they follow the font size", async () => {
+  const { text, plan, apply } = newFile();
+  await apply();
+  for (const name of ["Display", "Display/XL", "Display/6XL"]) {
+    expect(text.find(name).lineHeight).toEqual({ unit: "PERCENT", value: 95 });
+    expect(text.find(name).boundVariables).not.toHaveProperty("lineHeight");
+  }
+  expect((await plan()).textStyles.changed).toEqual([]);
+});
+
+test("a line height bound by an earlier Apply becomes the percentage, on the same style", async () => {
+  const { variables, text, plan, apply } = newFile();
+  await apply();
+  const style = text.find("Display");
+  const { id } = style;
+  style.setBoundVariable("lineHeight", variables.find("Primitives", "font/lineHeight/md"));
+  expect((await plan()).textStyles.changed).toEqual([{ name: "Display", fields: ["lineHeight"] }]);
+  expect((await apply()).failures).toEqual([]);
+  expect(text.find("Display")).toMatchObject({ id, lineHeight: { unit: "PERCENT", value: 95 } });
 });
 
 test("a font that won't load is reported, and that style keeps its look", async () => {

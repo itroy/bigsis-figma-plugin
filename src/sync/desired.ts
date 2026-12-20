@@ -24,8 +24,8 @@ export type DesiredCollection = {
 
 /**
  * Token types Figma has a variable for. Shadows, durations and easings have
- * none. Letter spacing is a percentage, which a number variable can't carry,
- * so it lives on the text styles.
+ * none. Letter spacing and the display line height are percentages, which a
+ * number variable can't carry, so they live on the text styles.
  */
 const VARIABLE_TYPES: Record<string, DesiredVariable["type"]> = {
   color: "COLOR",
@@ -132,12 +132,11 @@ export type DesiredTextStyle = {
   family: string;
   weight: string;
   fontSize: number;
-  /** In pixels. */
-  lineHeight: number;
+  lineHeight: { unit: "PIXELS" | "PERCENT"; value: number };
   /** In percent. */
   letterSpacing: number;
   /** The variable each field binds to, by variable key. */
-  bindings: { family: string; weight: string; fontSize: string; lineHeight: string };
+  bindings: { family: string; weight: string; fontSize: string; lineHeight?: string };
 };
 
 export function desiredTextStyles({ primitives, textStyles }: TokenSet): DesiredTextStyle[] {
@@ -153,6 +152,8 @@ export function desiredTextStyles({ primitives, textStyles }: TokenSet): Desired
       if (Number.isNaN(value)) throw new Error(`${style.path}: ${alias} is not a number`);
       return value;
     };
+    // Figma reads a bound line height as pixels, so a percentage can't be bound.
+    const isRelative = read(style.lineHeight).value.endsWith("%");
     const key = (alias: string) => variableKey("Primitives", variableName(read(alias).path));
     return {
       name: style.name,
@@ -162,13 +163,13 @@ export function desiredTextStyles({ primitives, textStyles }: TokenSet): Desired
       family: read(style.fontFamily).value,
       weight: read(style.fontWeight).value,
       fontSize: number(style.fontSize),
-      lineHeight: number(style.lineHeight),
+      lineHeight: { unit: isRelative ? "PERCENT" : "PIXELS", value: number(style.lineHeight) },
       letterSpacing: number(style.letterSpacing),
       bindings: {
         family: key(style.fontFamily),
         weight: key(style.fontWeight),
         fontSize: key(style.fontSize),
-        lineHeight: key(style.lineHeight),
+        ...(!isRelative && { lineHeight: key(style.lineHeight) }),
       },
     };
   });

@@ -42,14 +42,14 @@ function unbind(style: TextStyle, field: Bindable): void {
 
 const close = (a: number, b: number) => Math.abs(a - b) < 0.0001;
 
-const inPixels = (height: LineHeight, wanted: number): boolean =>
-  height.unit === "PIXELS" && close(height.value, wanted);
+const sameLineHeight = (height: LineHeight, wanted: DesiredTextStyle["lineHeight"]): boolean =>
+  height.unit === wanted.unit && close(height.value, wanted.value);
 
 const hasRawValue = (style: TextStyle, wanted: DesiredTextStyle): Record<TextStyleField, boolean> => ({
   family: style.fontName.family === wanted.family,
   weight: style.fontName.style === wanted.weight,
   fontSize: close(style.fontSize, wanted.fontSize),
-  lineHeight: inPixels(style.lineHeight, wanted.lineHeight),
+  lineHeight: sameLineHeight(style.lineHeight, wanted.lineHeight),
   letterSpacing:
     style.letterSpacing.unit === "PERCENT" && close(style.letterSpacing.value, wanted.letterSpacing),
   textCase: style.textCase === wanted.textCase,
@@ -126,12 +126,13 @@ function write(
   for (const field of bindable) unbind(style, field);
   if (bindable.includes("family")) style.fontName = wantedFont(wanted);
   if (needs("fontSize")) style.fontSize = wanted.fontSize;
-  if (needs("lineHeight")) style.lineHeight = { unit: "PIXELS", value: wanted.lineHeight };
+  if (needs("lineHeight")) style.lineHeight = wanted.lineHeight;
   if (needs("letterSpacing")) style.letterSpacing = { unit: "PERCENT", value: wanted.letterSpacing };
   if (needs("textCase")) style.textCase = wanted.textCase;
   if (needs("description")) style.description = wanted.description!;
   for (const field of bindable) {
-    const variable = variables.get(wanted.bindings[field]);
+    const key = wanted.bindings[field];
+    const variable = key && variables.get(key);
     if (variable) style.setBoundVariable(FIGMA_FIELD[field], variable);
   }
 }

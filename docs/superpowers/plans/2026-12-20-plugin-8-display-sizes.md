@@ -8,6 +8,7 @@
 
 ## Tasks
 
-- [x] Tests: each size is 1.25 times the one before, display line heights are 95% of the size, and line height plus space-after is whole units at all six baselines. Red, then add to the seed.
+- [x] Tests: each size is 1.25 times the one before, all display text shares a 95% line height, and line height plus space-after is whole units at all six baselines. Red, then add to the seed.
 - [x] Test: Display/XL to 6XL match Display except for size and line height. Red, then add the styles.
+- [x] Tests: the 95% sits on the text styles, unbound, and a style bound by an earlier Apply is changed in place.
 - [x] Update the spec.

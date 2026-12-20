@@ -170,19 +170,18 @@ Settings saved inside the Figma file (plugin data on the document)
   rounding rule for scale values, and the panel shows it.
 - Display sizes `7xl` to `12xl` continue from `6xl` (decided 2026-12-20). Each
   is 1.25 times the one before, rounded to a whole pixel.
-- Display line heights, `6xl` to `12xl`, are exactly 95% of the font size
-  (decided 2026-12-20). They are not rounded, so they can be decimals, and lines
-  of display text don't follow the baseline. Space-after makes up the
-  difference to the next whole baseline unit. At baseline 24:
+- All display text shares one line height, 95% (`font.lineHeight.display`,
+  decided 2026-12-20). It sits on the text styles as a percentage, because Figma
+  reads a variable bound to line height as pixels. So it is exact at every
+  baseline, and lines of display text don't follow the baseline grid.
+  `font/lineHeight/6xl` is no longer used. Space-after makes up the difference
+  to the next whole baseline unit. At baseline 24:
 
   | Size | 6xl | 7xl | 8xl | 9xl | 10xl | 11xl | 12xl |
   |---|---|---|---|---|---|---|---|
   | Font size | 60 | 75 | 94 | 117 | 146 | 183 | 229 |
-  | Line height | 57 | 71.25 | 89.3 | 111.15 | 138.7 | 173.85 | 217.55 |
   | Space-after | 15 | 0.75 | 6.7 | 8.85 | 5.3 | 18.15 | 22.45 |
 
-  Other baselines scale these values like any other size. The font size is then
-  rounded, so there the line height is between 94% and 96%.
 - Rhythm fractions (`half`, `third`, `quarter`, `eighth`) and `space.half` keep
   exact decimal values when they don't come out whole (for example, `eighth` =
   2.25 at baseline 18). Tested in the same pass as half-pixel margins.

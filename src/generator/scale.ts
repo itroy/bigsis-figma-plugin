@@ -18,6 +18,7 @@ const RULES: Record<string, Rule> = {
   "size.panel": "fixed",
   "font.size": "scale-font-size",
   "font.lineHeight": "scale",
+  "font.lineHeight.display": "fixed",
   "font.spaceAfter": "scale",
   "font.family": "fixed",
   "font.weight": "fixed",

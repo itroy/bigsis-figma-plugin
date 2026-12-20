@@ -35,7 +35,7 @@ test.each(BASELINES)(
   (baseline) => {
     for (const [path, token] of at(baseline)) {
       if (!/^(font\.(lineHeight|spaceAfter)|size\.(icon|control))\./.test(path)) continue;
-      if (/\.([6-9]|1\d)xl$/.test(path)) continue;
+      if (/\.(([6-9]|1\d)xl|display)$/.test(path)) continue;
       expect(token.$value, path).toBe((Number(value(seed.core, path)) * baseline) / 24);
       expect(Number.isInteger(token.$value), path).toBe(true);
     }
@@ -49,21 +49,26 @@ test("7xl to 12xl each grow by 1.25 from 6xl", () => {
   }
 });
 
-test("display line heights are exactly 95% of the font size", () => {
+test.each(BASELINES)("display text has one relative line height at baseline %i", (baseline) => {
+  const tokens = at(baseline);
+  expect(value(tokens, "font.lineHeight.display")).toBe("95%");
+  for (let step = 6; step <= 12; step++) expect(tokens.has(`font.lineHeight.${step}xl`)).toBe(false);
+});
+
+test("display space-after fills the line up to whole baseline units", () => {
   for (let step = 6; step <= 12; step++) {
-    const size = Number(value(seed.core, `font.size.${step}xl`));
-    expect(value(seed.core, `font.lineHeight.${step}xl`), `${step}xl`).toBeCloseTo(size * 0.95, 9);
+    const line = Number(value(seed.core, `font.size.${step}xl`)) * 0.95;
+    const units = (line + Number(value(seed.core, `font.spaceAfter.${step}xl`))) / 24;
+    expect(units, `${step}xl`).toBeCloseTo(Math.round(units), 9);
   }
 });
 
-test.each(BASELINES)("line height plus space-after is whole baseline units at %i", (baseline) => {
+test.each(BASELINES)("below display, line height plus space-after is whole baseline units at %i", (baseline) => {
   const tokens = at(baseline);
-  const steps = [...tokens.keys()].filter((path) => path.startsWith("font.size.")).map((path) => path.slice(10));
-  expect(steps).toHaveLength(17);
+  const steps = ["2xs", "xs", "sm", "md", "lg", "xl", "2xl", "3xl", "4xl", "5xl"];
   for (const step of steps) {
     const total = Number(value(tokens, `font.lineHeight.${step}`)) + Number(value(tokens, `font.spaceAfter.${step}`));
-    const units = total / baseline;
-    expect(units, step).toBeCloseTo(Math.round(units), 9);
+    expect(total % baseline, step).toBe(0);
   }
 });
 

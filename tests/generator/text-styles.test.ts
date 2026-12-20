@@ -49,7 +49,6 @@ test("Display/XL to 6XL look like Display, at 7xl to 12xl", () => {
       name: `Display/${size}`,
       path: `text.display-${size.toLowerCase()}`,
       fontSize: `{font.size.${i + 7}xl}`,
-      lineHeight: `{font.lineHeight.${i + 7}xl}`,
     });
   });
 });

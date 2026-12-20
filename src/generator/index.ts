@@ -24,7 +24,7 @@ export type TokenSet = {
 };
 
 const BRAND = "color.brand.primary.";
-/** Shadows, durations and easings. */
+/** Shadows, durations, easings and the display line height, a percentage. */
 const NOT_VARIABLES = ["boxShadow", "other"];
 
 /** New values for core tokens that come straight from a setting, by path. */
