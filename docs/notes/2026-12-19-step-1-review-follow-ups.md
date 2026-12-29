@@ -20,3 +20,5 @@ Any time:
   `component.json` or a grid file, instead of an alias, would not scale and no
   test would notice. None exist today.
 - `scopes.test.ts` checks only some token types against their scopes.
+
+**Update 2026-12-19:** the three listed before step 3 were fixed in step 3.

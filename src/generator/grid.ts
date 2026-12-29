@@ -31,6 +31,7 @@ export function layoutGrid(
     throw new SettingError(
       `viewports.${mode}`,
       `${viewport} is too narrow; the margins and gutters need at least ${narrowest}`,
+      narrowest,
     );
   }
   const used = columns * column + gutters;
@@ -59,7 +60,7 @@ export function generateGrid(
   core: TokenMap,
 ): { tokens: TokenMap; layout: GridLayout; fallbacks: Fallback[] } {
   const source = seed.grid[mode];
-  const columns = numberAt("grid.columns", source, core);
+  const columns = numberAt("grid.count", source, core);
   const margin = numberAt("grid.margin", source, core);
   const gutter = numberAt("grid.gutter", source, core);
   const layout = layoutGrid(mode, { viewport, columns, margin, gutter });

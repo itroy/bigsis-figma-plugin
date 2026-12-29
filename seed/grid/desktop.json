@@ -1,6 +1,6 @@
 {
   "grid": {
-    "columns": {
+    "count": {
       "$value": 12,
       "$type": "dimension"
     },

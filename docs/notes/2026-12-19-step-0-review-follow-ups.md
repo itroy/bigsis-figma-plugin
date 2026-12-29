@@ -9,3 +9,5 @@ Minor findings from the branch review, recorded rather than fixed.
   Renaming it to `vitest.config.mts` should clear it (untested).
 - An alias typed with no braces at all (`color.brand.primary.600`) isn't caught
   by the seed tests.
+
+**Update 2026-12-19:** the first two were fixed in step 3 (Panel).

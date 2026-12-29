@@ -1,7 +1,7 @@
 import type { Token } from "./tokens";
 
 // A scope decides which of Figma's pickers offer a variable. Rules come from
-// the archived generator's build.py.
+// the archived generator's build.py, except that primitive colours are hidden.
 
 export type Layer = "primitives" | "semantic" | "component" | "grid";
 
@@ -90,7 +90,8 @@ export function scopesFor(path: string, token: Token, layer: Layer): readonly Va
     if (!scopes) throw new Error(`${path}: no scope rule for type "${token.$type}"`);
     return scopes;
   }
-  if (layer === "primitives") return ["ALL_SCOPES"];
+  // No scopes hides it from every picker: designers pick semantic colours.
+  if (layer === "primitives") return [];
   const rule = COLOUR_RULES.find(([, patterns]) => patterns.some((p) => matches(p, path)));
   if (!rule) throw new Error(`${path}: no scope rule for this colour`);
   return rule[0];

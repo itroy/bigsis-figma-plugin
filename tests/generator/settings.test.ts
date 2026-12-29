@@ -12,6 +12,7 @@ const { fonts, viewports } = DEFAULT_SETTINGS;
 test("defaults match the spec's panel settings table", () => {
   expect(DEFAULT_SETTINGS).toEqual({
     brandColour: "#9D48C3",
+    slotColours: {},
     baseline: 24,
     fonts: { display: "Inter", body: "Inter", mono: "JetBrains Mono" },
     viewports: { Mobile: 412, Tablet: 768, Desktop: 1440, Wide: 1920 },
@@ -27,6 +28,7 @@ test.each([
   ["brandColour", { brandColour: "#FFF" }],
   ["brandColour", { brandColour: "9D48C3" }],
   ["brandColour", { brandColour: "" }],
+  ["slotColours.muted", { slotColours: { muted: "#FFF" } }],
   ["baseline", { baseline: 20 }],
   ["fonts.body", { fonts: { ...fonts, body: "  " } }],
   ["viewports.Tablet", { viewports: { ...viewports, Tablet: 768.5 } }],
@@ -36,4 +38,14 @@ test.each([
   const run = () => validateSettings(withSetting(change));
   expect(run).toThrow(SettingError);
   expect(run).toThrow(expect.objectContaining({ setting }));
+});
+
+test.each([
+  ["brandColour", { brandColour: undefined }],
+  ["baseline", { baseline: "24" }],
+  ["fonts.display", { fonts: undefined }],
+  ["fonts.mono", { fonts: { display: "Inter", body: "Inter" } }],
+  ["viewports.Mobile", { viewports: null }],
+])("a missing %s is named, not a TypeError (%j)", (setting, change) => {
+  expect(() => validateSettings(withSetting(change))).toThrow(expect.objectContaining({ setting }));
 });

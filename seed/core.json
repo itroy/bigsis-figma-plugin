@@ -103,47 +103,47 @@
       },
       "complementary": {
         "50": {
-          "$value": "#FBF4DA",
+          "$value": "#FAF4D9",
           "$type": "color"
         },
         "100": {
-          "$value": "#F8E6AA",
+          "$value": "#F5E7A8",
           "$type": "color"
         },
         "200": {
-          "$value": "#E8C22E",
+          "$value": "#E5C726",
           "$type": "color"
         },
         "300": {
-          "$value": "#D2AD00",
+          "$value": "#CCB000",
           "$type": "color"
         },
         "400": {
-          "$value": "#AD8E00",
+          "$value": "#A89100",
           "$type": "color"
         },
         "500": {
-          "$value": "#8D7300",
+          "$value": "#897500",
           "$type": "color"
         },
         "600": {
-          "$value": "#735E00",
+          "$value": "#706000",
           "$type": "color"
         },
         "700": {
-          "$value": "#5C4A00",
+          "$value": "#594C00",
           "$type": "color"
         },
         "800": {
-          "$value": "#4B3D00",
+          "$value": "#493E00",
           "$type": "color"
         },
         "900": {
-          "$value": "#403300",
+          "$value": "#3E3400",
           "$type": "color"
         },
         "950": {
-          "$value": "#271F00",
+          "$value": "#261F00",
           "$type": "color"
         }
       },
@@ -245,31 +245,31 @@
           "$type": "color"
         },
         "100": {
-          "$value": "#DDF0A6",
+          "$value": "#DCF1A5",
           "$type": "color"
         },
         "200": {
-          "$value": "#C2E32A",
+          "$value": "#C0E526",
           "$type": "color"
         },
         "300": {
-          "$value": "#A3C000",
+          "$value": "#A0C100",
           "$type": "color"
         },
         "400": {
-          "$value": "#869E00",
+          "$value": "#849F00",
           "$type": "color"
         },
         "500": {
-          "$value": "#6C8000",
+          "$value": "#6A8100",
           "$type": "color"
         },
         "600": {
-          "$value": "#586900",
+          "$value": "#566900",
           "$type": "color"
         },
         "700": {
-          "$value": "#465300",
+          "$value": "#445400",
           "$type": "color"
         },
         "800": {
@@ -277,7 +277,7 @@
           "$type": "color"
         },
         "900": {
-          "$value": "#2F3900",
+          "$value": "#2E3A00",
           "$type": "color"
         },
         "950": {
@@ -1070,6 +1070,30 @@
       "6xl": {
         "$value": 60,
         "$type": "fontSizes"
+      },
+      "7xl": {
+        "$value": 75,
+        "$type": "fontSizes"
+      },
+      "8xl": {
+        "$value": 94,
+        "$type": "fontSizes"
+      },
+      "9xl": {
+        "$value": 117,
+        "$type": "fontSizes"
+      },
+      "10xl": {
+        "$value": 146,
+        "$type": "fontSizes"
+      },
+      "11xl": {
+        "$value": 183,
+        "$type": "fontSizes"
+      },
+      "12xl": {
+        "$value": 229,
+        "$type": "fontSizes"
       }
     },
     "lineHeight": {
@@ -1113,9 +1137,9 @@
         "$value": 56,
         "$type": "lineHeights"
       },
-      "6xl": {
-        "$value": 72,
-        "$type": "lineHeights"
+      "display": {
+        "$value": "95%",
+        "$type": "other"
       }
     },
     "letterSpacing": {
@@ -1182,22 +1206,106 @@
         "$type": "spacing"
       },
       "6xl": {
-        "$value": 24,
+        "$value": 15,
+        "$type": "spacing"
+      },
+      "7xl": {
+        "$value": 0.75,
+        "$type": "spacing"
+      },
+      "8xl": {
+        "$value": 6.7,
+        "$type": "spacing"
+      },
+      "9xl": {
+        "$value": 8.85,
+        "$type": "spacing"
+      },
+      "10xl": {
+        "$value": 5.3,
+        "$type": "spacing"
+      },
+      "11xl": {
+        "$value": 18.15,
+        "$type": "spacing"
+      },
+      "12xl": {
+        "$value": 22.45,
         "$type": "spacing"
       }
     }
   },
   "text": {
-    "display": {
+    "display-lg": {
       "$type": "typography",
       "$value": {
         "fontFamily": "{font.family.display}",
         "fontWeight": "{font.weight.bold}",
         "fontSize": "{font.size.6xl}",
-        "lineHeight": "{font.lineHeight.6xl}",
+        "lineHeight": "{font.lineHeight.display}",
         "letterSpacing": "{font.letterSpacing.tighter}"
       },
       "$description": "Hero and marketing headlines only. One per screen."
+    },
+    "display-xl": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.family.display}",
+        "fontWeight": "{font.weight.bold}",
+        "fontSize": "{font.size.7xl}",
+        "lineHeight": "{font.lineHeight.display}",
+        "letterSpacing": "{font.letterSpacing.tighter}"
+      }
+    },
+    "display-2xl": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.family.display}",
+        "fontWeight": "{font.weight.bold}",
+        "fontSize": "{font.size.8xl}",
+        "lineHeight": "{font.lineHeight.display}",
+        "letterSpacing": "{font.letterSpacing.tighter}"
+      }
+    },
+    "display-3xl": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.family.display}",
+        "fontWeight": "{font.weight.bold}",
+        "fontSize": "{font.size.9xl}",
+        "lineHeight": "{font.lineHeight.display}",
+        "letterSpacing": "{font.letterSpacing.tighter}"
+      }
+    },
+    "display-4xl": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.family.display}",
+        "fontWeight": "{font.weight.bold}",
+        "fontSize": "{font.size.10xl}",
+        "lineHeight": "{font.lineHeight.display}",
+        "letterSpacing": "{font.letterSpacing.tighter}"
+      }
+    },
+    "display-5xl": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.family.display}",
+        "fontWeight": "{font.weight.bold}",
+        "fontSize": "{font.size.11xl}",
+        "lineHeight": "{font.lineHeight.display}",
+        "letterSpacing": "{font.letterSpacing.tighter}"
+      }
+    },
+    "display-6xl": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.family.display}",
+        "fontWeight": "{font.weight.bold}",
+        "fontSize": "{font.size.12xl}",
+        "lineHeight": "{font.lineHeight.display}",
+        "letterSpacing": "{font.letterSpacing.tighter}"
+      }
     },
     "heading-xl": {
       "$type": "typography",

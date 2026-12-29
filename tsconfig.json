@@ -12,5 +12,5 @@
     "skipLibCheck": true,
     "types": ["node", "@figma/plugin-typings"]
   },
-  "include": ["src", "tests", "scripts", "seed/*.d.ts", "vitest.config.ts"]
+  "include": ["src", "tests", "scripts", "seed/*.d.ts", "vitest.config.mts"]
 }

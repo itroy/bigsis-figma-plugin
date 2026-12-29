@@ -1,14 +1,22 @@
-import { buildRamp } from "../../seed/color.js";
+import { calculateSlots, rampFor } from "./brand-colours";
 import { generateGrid, type Fallback, type GridLayout } from "./grid";
 import { scaleCore } from "./scale";
 import { scopesFor, type Layer } from "./scopes";
 import { GRID_MODES, seed, type GridMode } from "./seed";
-import { validateSettings, type Settings } from "./settings";
+import { OTHER_SLOTS, validateSettings, type OtherSlot, type Settings } from "./settings";
 import { textStyles, type TextStyle } from "./text-styles";
 import type { Token, TokenMap } from "./tokens";
 
-export { GRID_MODES } from "./seed";
-export { BASELINES, DEFAULT_SETTINGS, SettingError, type Settings } from "./settings";
+export { GRID_MODES, type GridMode } from "./seed";
+export {
+  BASELINES,
+  DEFAULT_SETTINGS,
+  EARLIER_SLOT_DEFAULTS,
+  OTHER_SLOTS,
+  SettingError,
+  type OtherSlot,
+  type Settings,
+} from "./settings";
 
 /** Keyed by token path. Aliases stay as "{path}" strings. */
 export type TokenSet = {
@@ -21,22 +29,34 @@ export type TokenSet = {
   scopes: ReadonlyMap<string, readonly VariableScope[]>;
   layouts: Record<GridMode, GridLayout>;
   fallbacks: Fallback[];
+  /** The colour behind each brand slot, whether chosen or calculated. */
+  brandColours: Record<"primary" | OtherSlot, string>;
 };
 
-const BRAND = "color.brand.primary.";
-/** Shadows, durations and easings. */
+/** Shadows, durations, easings and the display line height, a percentage. */
 const NOT_VARIABLES = ["boxShadow", "other"];
 
-/** New values for core tokens that come straight from a setting, by path. */
-function settingValues({ brandColour, fonts }: Settings): Map<string, string> {
-  const reference = Object.fromEntries(
-    [...seed.core]
-      .filter(([path]) => path.startsWith(BRAND))
-      .map(([path, token]) => [path.slice(BRAND.length), String(token.$value)]),
-  );
-  const { ramp } = buildRamp(brandColour, reference);
+function chooseBrandColours({ brandColour, slotColours }: Settings): TokenSet["brandColours"] {
+  const colours = { primary: brandColour.toUpperCase(), ...calculateSlots(brandColour) };
+  for (const slot of OTHER_SLOTS) {
+    const byHand = slotColours?.[slot];
+    if (byHand) colours[slot] = byHand.toUpperCase();
+  }
+  return colours;
+}
+
+/** New values for core tokens that come from a setting, by path. */
+function settingValues(
+  brandColours: TokenSet["brandColours"],
+  fonts: Settings["fonts"],
+): Map<string, string> {
   return new Map([
-    ...Object.entries(ramp).map(([step, hex]): [string, string] => [BRAND + step, hex]),
+    ...Object.entries(brandColours).flatMap(([slot, colour]) =>
+      Object.entries(rampFor(colour)).map(([step, hex]): [string, string] => [
+        `color.brand.${slot}.${step}`,
+        hex,
+      ]),
+    ),
     ...Object.entries(fonts).map(([role, name]): [string, string] => [`font.family.${role}`, name]),
   ]);
 }
@@ -45,7 +65,8 @@ function settingValues({ brandColour, fonts }: Settings): Map<string, string> {
 export function generate(settings: Settings): TokenSet {
   validateSettings(settings);
 
-  const replaced = settingValues(settings);
+  const brandColours = chooseBrandColours(settings);
+  const replaced = settingValues(brandColours, settings.fonts);
   const core = new Map<string, Token>(
     [...scaleCore(seed.core, settings.baseline)].map(([path, token]) => {
       const $value = replaced.get(path);
@@ -88,5 +109,6 @@ export function generate(settings: Settings): TokenSet {
     scopes,
     layouts: perMode((grid) => grid.layout),
     fallbacks: GRID_MODES.flatMap((mode) => grids[mode].fallbacks),
+    brandColours,
   };
 }

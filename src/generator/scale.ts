@@ -18,6 +18,7 @@ const RULES: Record<string, Rule> = {
   "size.panel": "fixed",
   "font.size": "scale-font-size",
   "font.lineHeight": "scale",
+  "font.lineHeight.display": "fixed",
   "font.spaceAfter": "scale",
   "font.family": "fixed",
   "font.weight": "fixed",
@@ -50,8 +51,8 @@ export function scaleCore(core: TokenMap, baseline: Baseline): TokenMap {
       if (typeof token.$value !== "number") {
         throw new Error(`${path}: expected a number to scale, got ${JSON.stringify(token.$value)}`);
       }
-      // Multiply first: the result is then exact for every baseline option.
-      const px = (token.$value * baseline) / SEED_BASELINE;
+      // Divide first: the factor is exact for every baseline option, and 1 at the seed's.
+      const px = token.$value * (baseline / SEED_BASELINE);
       return [path, { ...token, $value: rule === "scale-font-size" ? roundFontSize(px) : px }];
     }),
   );

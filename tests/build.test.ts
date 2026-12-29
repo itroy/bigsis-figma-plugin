@@ -19,34 +19,35 @@ beforeAll(async () => {
 
 afterAll(() => rm(outDir, { recursive: true, force: true }));
 
-test("code.js opens the panel with the built HTML", () => {
+test("code.js opens the panel with the built HTML and listens to it", () => {
   const showUI = vi.fn();
-  vm.runInNewContext(code, { __html__: "<panel>", figma: { showUI } });
-  expect(showUI).toHaveBeenCalledWith("<panel>", { width: 360, height: 640 });
+  const ui: { onmessage?: unknown } = {};
+  vm.runInNewContext(code, { __html__: "<panel>", figma: { showUI, ui, on: () => {}, variables: {}, root: {} } });
+  expect(showUI).toHaveBeenCalledWith("<panel>", { width: 380, height: 720, themeColors: true });
+  expect(ui.onmessage).toBeTypeOf("function");
 });
 
-test("ui.html shows the panel heading and nothing else", () => {
-  const body = /<body>([\s\S]*)<\/body>/.exec(html)?.[1] ?? "";
-  const script = /^\s*<script>([\s\S]*)<\/script>\s*$/.exec(body)?.[1];
-  expect(script, "the body holds only the panel script").toBeDefined();
-
-  const appended: unknown[] = [];
-  const document = {
-    createElement: (tag: string) => ({ tag, textContent: "" }),
-    body: { append: (...nodes: unknown[]) => appended.push(...nodes) },
-  };
-  vm.runInNewContext(script!, { document });
-  expect(appended).toEqual([{ tag: "h1", textContent: "BIGSIS Design System" }]);
-});
-
-test("ui.html loads nothing external", () => {
-  expect(html).not.toMatch(/\b(src|href)=/);
+test("ui.html holds one style block and one script, and loads nothing external", () => {
+  expect(html.match(/<style>/g)).toHaveLength(1);
+  expect(html.match(/<script>/g)).toHaveLength(1);
+  expect(html).not.toMatch(/<(link|img|iframe)\b|<script [^>]*src=|@import|url\(\s*["']?https?:/);
   expect(html).not.toContain("/* BUNDLE */");
+  expect(html).not.toContain("/* STYLES */");
+});
+
+test("ui.html is titled with the panel heading", () => {
+  expect(html).toContain("BIGSIS Design System");
 });
 
 test("inlineScript keeps $& and </script> in panel code intact", () => {
   const out = inlineScript("<script>/* BUNDLE */</script>", 'a("$&</script>")');
   expect(out).toBe('<script>a("$&<\\/script>")</script>');
+});
+
+// The HTML parser would otherwise stop looking for the end of the script.
+test("inlineScript defuses <!-- in panel code", () => {
+  const out = inlineScript("<script>/* BUNDLE */</script>", 'a("<!--<script>")');
+  expect(out).toBe('<script>a("<\\!--<script>")</script>');
 });
 
 test("inlineScript names the file when the marker is missing", () => {

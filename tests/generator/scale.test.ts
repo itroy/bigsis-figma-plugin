@@ -18,28 +18,59 @@ test.each(BASELINES)("space.N is N micro units at baseline %i", (baseline) => {
   }
 });
 
-// Sizes in order: 2xs xs sm md lg xl 2xl 3xl 4xl 5xl 6xl
+// Sizes in order: 2xs xs sm md lg xl 2xl 3xl 4xl 5xl 6xl, then 7xl to 12xl
 test.each([
-  [12, [6, 6, 7, 8, 9, 10, 12, 15, 18, 24, 30]],
-  [18, [8, 9, 11, 12, 14, 15, 18, 23, 27, 36, 45]],
-  [30, [14, 15, 18, 20, 23, 25, 30, 38, 45, 60, 75]],
-  [36, [17, 18, 21, 24, 27, 30, 36, 45, 54, 72, 90]],
-  [48, [22, 24, 28, 32, 36, 40, 48, 60, 72, 96, 120]],
+  [12, [6, 6, 7, 8, 9, 10, 12, 15, 18, 24, 30, 38, 47, 59, 73, 92, 115]],
+  [18, [8, 9, 11, 12, 14, 15, 18, 23, 27, 36, 45, 56, 71, 88, 110, 137, 172]],
+  [30, [14, 15, 18, 20, 23, 25, 30, 38, 45, 60, 75, 94, 118, 146, 183, 229, 286]],
+  [36, [17, 18, 21, 24, 27, 30, 36, 45, 54, 72, 90, 113, 141, 176, 219, 275, 344]],
+  [48, [22, 24, 28, 32, 36, 40, 48, 60, 72, 96, 120, 150, 188, 234, 292, 366, 458]],
 ] as const)("font sizes at baseline %i round to whole pixels", (baseline, sizes) => {
   const sizeTokens = [...at(baseline)].filter(([path]) => path.startsWith("font.size."));
   expect(sizeTokens.map(([, token]) => token.$value)).toEqual(sizes);
 });
 
 test.each(BASELINES)(
-  "line heights, space-after, icons and controls are whole at baseline %i",
+  "line heights, space-after, icons and controls are whole below display sizes at baseline %i",
   (baseline) => {
     for (const [path, token] of at(baseline)) {
       if (!/^(font\.(lineHeight|spaceAfter)|size\.(icon|control))\./.test(path)) continue;
+      if (/\.(([6-9]|1\d)xl|display)$/.test(path)) continue;
       expect(token.$value, path).toBe((Number(value(seed.core, path)) * baseline) / 24);
       expect(Number.isInteger(token.$value), path).toBe(true);
     }
   },
 );
+
+test("7xl to 12xl each grow by 1.25 from 6xl", () => {
+  for (let step = 7; step <= 12; step++) {
+    const size = Math.round(60 * 1.25 ** (step - 6));
+    expect(value(seed.core, `font.size.${step}xl`), `${step}xl`).toBe(size);
+  }
+});
+
+test.each(BASELINES)("display text has one relative line height at baseline %i", (baseline) => {
+  const tokens = at(baseline);
+  expect(value(tokens, "font.lineHeight.display")).toBe("95%");
+  for (let step = 6; step <= 12; step++) expect(tokens.has(`font.lineHeight.${step}xl`)).toBe(false);
+});
+
+test("display space-after fills the line up to whole baseline units", () => {
+  for (let step = 6; step <= 12; step++) {
+    const line = Number(value(seed.core, `font.size.${step}xl`)) * 0.95;
+    const units = (line + Number(value(seed.core, `font.spaceAfter.${step}xl`))) / 24;
+    expect(units, `${step}xl`).toBeCloseTo(Math.round(units), 9);
+  }
+});
+
+test.each(BASELINES)("below display, line height plus space-after is whole baseline units at %i", (baseline) => {
+  const tokens = at(baseline);
+  const steps = ["2xs", "xs", "sm", "md", "lg", "xl", "2xl", "3xl", "4xl", "5xl"];
+  for (const step of steps) {
+    const total = Number(value(tokens, `font.lineHeight.${step}`)) + Number(value(tokens, `font.spaceAfter.${step}`));
+    expect(total % baseline, step).toBe(0);
+  }
+});
 
 test("rhythm fractions and space.half keep exact decimals", () => {
   const scaled = at(18);

@@ -15,7 +15,13 @@ export type TextStyle = {
 };
 
 const NAMES: Record<string, string> = {
-  "text.display": "Display",
+  "text.display-lg": "Display/LG",
+  "text.display-xl": "Display/XL",
+  "text.display-2xl": "Display/2XL",
+  "text.display-3xl": "Display/3XL",
+  "text.display-4xl": "Display/4XL",
+  "text.display-5xl": "Display/5XL",
+  "text.display-6xl": "Display/6XL",
   "text.heading-xl": "Heading/XL",
   "text.heading-lg": "Heading/LG",
   "text.heading-md": "Heading/MD",

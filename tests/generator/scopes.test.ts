@@ -2,7 +2,7 @@ import { expect, test } from "vitest";
 import { scopesFor } from "../../src/generator/scopes";
 
 test.each([
-  ["color.brand.primary.500", "color", "primitives", ["ALL_SCOPES"]],
+  ["color.brand.primary.500", "color", "primitives", []],
   ["bg.surface", "color", "semantic", ["FRAME_FILL", "SHAPE_FILL"]],
   ["action.primary.fg", "color", "semantic", ["TEXT_FILL", "STROKE_COLOR", "SHAPE_FILL"]],
   ["status.danger.border", "color", "semantic", ["STROKE_COLOR"]],

@@ -29,7 +29,6 @@ anything I've designed.
 - Syncing with the `bigsis` monorepo, in either direction. (Noted for later:
   exporting settings so the two can be brought back into line.)
 - Choosing a type-scale method (hand-typed, even steps, ratio, curves).
-- Colour pickers for the four non-primary brand slots.
 - Photo-based colour extraction.
 - Customising highlights.
 - Type sizes that change per breakpoint.
@@ -73,10 +72,10 @@ Changes applied while seeding:
   | Slot | Colour | Step it sits at |
   |---|---|---|
   | `primary` | `#9D48C3` | 500 |
-  | `complementary` | `#E8C22E` | 200 |
+  | `complementary` | `#E5C726` | 200 |
   | `muted` | `#846A92` | 500 |
   | `flipped` | `#62B73C` | 400 |
-  | `zany` | `#C2E32A` | 200 |
+  | `zany` | `#C0E526` | 200 |
 - Font family defaults become Inter (display), Inter (body) and JetBrains Mono
   (mono).
 
@@ -88,6 +87,7 @@ Figma Plugin API patterns, but nothing is copied from it without review.
 | Setting | Choices | Default |
 |---|---|---|
 | Brand colour (`primary` slot) | Hex value | `#9D48C3` (the seeded `primary` ramp's anchor, step 500) |
+| Complementary, Muted, Flipped, Zany | Automatic, or a hex value each | Automatic: `#E5C726`, `#846A92`, `#62B73C`, `#C0E526` for the default brand colour |
 | Baseline unit | 12, 18, 24, 30, 36, 48 | 24 |
 | Display font | Any font available in Figma | Inter |
 | Body font | Any font available in Figma | Inter |
@@ -129,10 +129,18 @@ Settings saved inside the Figma file (plugin data on the document)
   **Grid** (Mobile/Tablet/Desktop/Wide modes).
 - A variable is matched by collection name + variable name. If it exists, its
   values are updated. If it doesn't, it's created.
+- When Big Sis renames one of its own variables or text styles, the one in the file is renamed
+  in place, so its ID and every link to it survive. The preview shows the
+  rename. If the file holds both names, the earlier one is flagged as no longer
+  used. So far: `grid/columns` became `grid/count`, Figma's own label
+  (decided 2026-12-20).
 - Collections and modes are also matched by name, then created if missing.
 - Aliases (one variable pointing at another) are written as aliases, not as
   copied values, so changes flow through.
 - Variable scoping comes from the generator output, never set by hand.
+- Primitive colours have no scopes, so Figma's colour pickers only offer
+  semantic and component colours (decided 2026-12-20). Other primitives, such as
+  spacing and radius, stay pickable.
 - Variables in a Big Sis collection that the generator no longer produces are
   **flagged** in the panel, not deleted.
 - Nothing is written until the designer has seen the change preview and pressed
@@ -141,13 +149,16 @@ Settings saved inside the Figma file (plugin data on the document)
 ### 3. Brand colour
 
 - Token path: `color/brand/{slot}/{step}`, steps 50–950.
-- Slots: `primary`, `complementary`, `muted`, `flipped`, `zany`. Slot names are
-  labels only, not recipes for deriving colour.
-- Only `primary` has a picker in version 1. The other four slots use their seeded
-  values.
-- The primary ramp is built from the chosen hex with the seeded `color.js`
-  `buildRamp(seedHex, referenceRamp)`, which keeps each step's lightness from the
-  reference ramp so contrast holds.
+- Slots: `primary`, `complementary`, `muted`, `flipped`, `zany`. The last four
+  are calculated from the brand colour until set by hand (decided 2026-12-20).
+  See [calculated brand colours](2026-12-20-calculated-brand-colours-design.md).
+- Every slot has its own picker, the other four after `primary` (decided
+  2026-12-20).
+- Every slot has the same semantic colours: `brand/{slot}/surface`, `fill` and
+  `fg`, plus `fg/on-brand-{slot}`, at the same steps as `primary`.
+- Each ramp is built from its chosen hex with the seeded `color.js`
+  `buildRamp(seedHex, referenceRamp)`. The reference is always the seeded
+  `primary` ramp, which keeps each step's lightness so contrast holds.
 
 ### 4. Baseline unit and what scales with it
 
@@ -156,10 +167,24 @@ Settings saved inside the Figma file (plugin data on the document)
   baseline 24).
 - Values that scale by baseline ÷ 24: font sizes, line heights, space-after,
   rhythm steps, icon and control sizes, and anything that aliases spacing.
-- Line heights and space-after are all multiples of 4 at baseline 24, so they
-  scale to whole pixels at every option.
+- Below `6xl`, line heights and space-after are all multiples of 4 at baseline
+  24, so they scale to whole pixels at every option.
 - Font sizes are rounded to the nearest whole pixel. This is the single declared
   rounding rule for scale values, and the panel shows it.
+- Display sizes `7xl` to `12xl` continue from `6xl` (decided 2026-12-20). Each
+  is 1.25 times the one before, rounded to a whole pixel.
+- All display text shares one line height, 95% (`font.lineHeight.display`,
+  decided 2026-12-20). It sits on the text styles as a percentage, because Figma
+  reads a variable bound to line height as pixels. So it is exact at every
+  baseline, and lines of display text don't follow the baseline grid.
+  `font/lineHeight/6xl` is no longer used. Space-after makes up the difference
+  to the next whole baseline unit. At baseline 24:
+
+  | Size | 6xl | 7xl | 8xl | 9xl | 10xl | 11xl | 12xl |
+  |---|---|---|---|---|---|---|---|
+  | Font size | 60 | 75 | 94 | 117 | 146 | 183 | 229 |
+  | Space-after | 15 | 0.75 | 6.7 | 8.85 | 5.3 | 18.15 | 22.45 |
+
 - Rhythm fractions (`half`, `third`, `quarter`, `eighth`) and `space.half` keep
   exact decimal values when they don't come out whole (for example, `eighth` =
   2.25 at baseline 18). Tested in the same pass as half-pixel margins.
@@ -172,10 +197,18 @@ Settings saved inside the Figma file (plugin data on the document)
 - Three font settings feed `font/family/display`, `font/family/body` and
   `font/family/mono`.
 - The font list comes from the fonts available in Figma.
-- Text styles (Display, Heading/XL … Code) are created or updated by name. Their
+- Text styles (Display/LG, Heading/XL … Code) are created or updated by name. Their
   font family, weight, size, line height and letter spacing are **bound to the
   variables** where Figma allows it, so later variable changes flow into the
   styles.
+- `Display/XL` to `Display/6XL` use sizes `7xl` to `12xl`, with the font,
+  weight and letter spacing of `Display/LG`, which uses `6xl`.
+- `Display` became `Display/LG` (decided 2026-12-20), so the whole family sits in
+  one folder. It is renamed in place, like a variable, and relinking matches the
+  earlier name.
+- Styles are listed in Figma in the spec's order within each folder (decided
+  2026-12-20). The preview shows when a folder will be put in order. A
+  designer's own styles are never moved.
 - Fonts must be loaded before a text style can change. If a chosen family lacks
   a weight a style needs (for example, no "Semi Bold"), the panel names the style
   and weight. That style is left unchanged and nothing else is blocked.
@@ -232,6 +265,70 @@ Settings saved inside the Figma file (plugin data on the document)
   fall back to full width, and the panel shows the fallback.
 - The panel shows the resulting column width and margin for each mode.
 
+### 7. Relinking pasted frames
+
+**Status:** approved 2026-12-19. The test at the end of this section comes first.
+
+Figma links a layer to a variable by a hidden ID, not by name. A frame pasted
+from another file stays linked to that file's variables, even when this file has
+variables with the same names. Relinking moves those links to this file's own
+variables and text styles.
+
+**What it looks at:** the selected layers and everything inside them, or the
+whole current page when nothing is selected. Hidden and locked layers count.
+
+**What it relinks:**
+
+- Variables on any property that can hold one: fills, strokes, effects, size,
+  spacing, radius, border width, opacity, layout grids and text.
+- Text styles, including those on part of a text layer.
+- Modes set on a frame, such as Dark, matched by collection and mode name. The
+  old file's setting stays too, since component copies inside may follow it. A
+  layer selected inside a Dark frame gets Dark itself, so it looks the same.
+
+**How a match is made:** same collection name, same variable name, same type.
+Text styles match by name. If there is no match, earlier names are tried:
+
+| Earlier name | Name here |
+|---|---|
+| `color/brand/hero/{step}` | `color/brand/primary/{step}` |
+| `color/brand/{step}` | `color/brand/primary/{step}` |
+| `brand/hero/{part}` | `brand/primary/{part}` |
+| `fg/on-brand-hero` | `fg/on-brand-primary` |
+| `grid/columns` | `grid/count` |
+| `Display` (text style) | `Display/LG` |
+
+Checked against all 22 versions of the earlier generator's
+`figma-variables.json`: with these, every name matches except
+`viewport/mobile`, `tablet`, `desktop` and `wide`, which existed in one version.
+Their values are now modes of `grid/viewport`, so they have no single match.
+
+**What is left alone, and listed:**
+
+- Links with no match, with the variable's name.
+- Copies of components (instances). Changing one would add overrides to that
+  copy. If its main component is in the selection, that is relinked and the copy
+  follows. Such a copy is only given the modes it already had, or it would fall
+  back to Light.
+- Variables in places a plugin can't change, such as shader settings.
+- The earlier generator's `Elevation/…` effect styles, since shadows are out of
+  version 1.
+
+**Rules:**
+
+- Nothing changes until the designer has seen how many links will move, and
+  which have no match, and has pressed the button. If the layers changed since,
+  a new preview comes back instead.
+- One press is one undo step.
+- A layer that can't be changed, for example because its font isn't installed,
+  is named, and the rest go through.
+- It never creates, changes or deletes a variable or style. If this file has no
+  Big Sis variables yet, the panel says to apply the settings first.
+
+**Tested in real Figma, 2026-12-19, and it can:** whether a plugin can read the name and
+collection of a variable from the other file after pasting. Matching depends on
+it, and it can't be tested outside Figma.
+
 ## Left to the builder
 
 - Plugin UI technology (plain TypeScript, Preact or similar), as long as it
@@ -248,7 +345,7 @@ Settings saved inside the Figma file (plugin data on the document)
 
 ## Build order
 
-Five plans, one branch each, each merged before the next starts:
+Six plans, one branch each, each merged before the next starts:
 
 0. **Repo setup** — tooling, plugin manifest, seed data, CI (continuous
    integration) running tests and build.
@@ -259,3 +356,5 @@ Five plans, one branch each, each merged before the next starts:
 3. **Panel** — settings UI, defaults, saved settings, change preview, Apply.
 4. **Fonts, text styles and presets** — font list, family variables, bound text
    styles, missing-weight warnings, viewport preset lists.
+5. **Relinking** — move pasted frames from another file's variables and text
+   styles to this file's, with a preview.
