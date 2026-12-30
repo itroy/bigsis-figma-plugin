@@ -244,3 +244,25 @@ test("an ordinary preview doesn't say the file changed", async () => {
   await settle();
   expect(session.state.fileChanged).toBeFalsy();
 });
+
+test("the panel's own choices reach no file, and survive edits, bad input and Apply", async () => {
+  const { session, sent, settle } = await open();
+  expect(session.state.look).toEqual({ scale: "primary", grid: "primary" });
+  const before = sent.length;
+  session.show({ scale: "zany" });
+  session.show({ grid: "muted" });
+  await settle();
+  expect(sent.length).toBe(before);
+  expect(session.canApply()).toBe(true);
+
+  const look = { scale: "zany", grid: "muted" };
+  session.edit({ baseline: 30 });
+  expect(session.state.look).toEqual(look);
+  session.edit({ brandColour: "#12" });
+  expect(session.state.look).toEqual(look);
+  session.edit({ brandColour: "#4A63F0" });
+  await settle();
+  session.apply();
+  await settle();
+  expect(session.state.look).toEqual(look);
+});

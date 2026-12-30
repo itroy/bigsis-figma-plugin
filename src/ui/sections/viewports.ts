@@ -1,10 +1,11 @@
-import { GRID_MODES, type GridMode } from "../../generator";
+import { BRAND_SLOTS, GRID_MODES, type GridMode } from "../../generator";
 import type { GridLayout } from "../../generator/grid";
 import { copy } from "../copy";
 import { el, setValue } from "../dom";
 import { errorFor } from "../field";
 import { presetsFor, type Preset } from "../presets";
 import type { MakeSection } from "../section";
+import { brandRamp } from "../tokens";
 
 /** The grid to scale: margins at the sides, columns and gutters between them. */
 function drawGrid({ viewport, columns, column, gutter, margin }: GridLayout): HTMLElement[] {
@@ -81,10 +82,35 @@ export const viewports: MakeSection = (session) => {
   };
   const rows = GRID_MODES.map(makeRow);
 
+  const colours = BRAND_SLOTS.map((slot) => {
+    const label = slot === "primary" ? copy.brandColour : copy.slotColours[slot];
+    const input = el("input", {
+      type: "radio",
+      name: "grid-colour",
+      "aria-label": label,
+      onchange: () => session.show({ grid: slot }),
+    });
+    const swatch = el("span", {});
+    return { slot, input, swatch, node: el("label", { class: "grid-colour", title: label }, input, swatch) };
+  });
+  const chooser = el(
+    "div",
+    { class: "row", role: "radiogroup", "aria-label": copy.gridColour },
+    el("span", { class: "label" }, copy.gridColour),
+    el("div", { class: "grid-colours" }, ...colours.map((colour) => colour.node)),
+  );
+  const node = el("section", { class: "section stack loose" }, chooser, ...rows.map((row) => row.node));
+
   return {
-    node: el("section", { class: "section stack loose" }, ...rows.map((row) => row.node)),
-    update({ settings, output, error }) {
+    node,
+    update({ settings, output, error, look }) {
       if (!settings) return;
+      for (const { slot, input, swatch } of colours) {
+        input.checked = look.grid === slot;
+        if (output) swatch.style.background = output.brandColours[slot];
+      }
+      const column = output && brandRamp(output, look.grid).find(({ step }) => step === "400");
+      if (column) node.style.setProperty("--grid-colour", column.hex);
       for (const row of rows) {
         const width = settings.viewports[row.mode];
         setValue(row.input, Number.isNaN(width) ? "" : String(width));

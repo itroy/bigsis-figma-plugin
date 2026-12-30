@@ -99,6 +99,20 @@ Figma Plugin API patterns, but nothing is copied from it without review.
 
 Font defaults are provisional. Troy will revisit them.
 
+### What the panel shows
+
+Decided by Troy 2026-12-30:
+
+- The header is black text on white (Figma's own colours, so it reverses in the
+  dark theme), with a colour scale under it: a swatch for each step with its
+  number below, and a ring on the step that holds the chosen colour. The scale belongs to
+  whichever of the five brand colours is selected, starting with the brand colour.
+- The spacing variables are listed under the baseline unit and follow it.
+  `space/0` and `space/px` are left out, because they never change.
+- The grid drawings use one of the five brand colours, starting with the brand
+  colour. This changes only the panel: nothing is written to Figma, and the
+  choice isn't saved.
+
 ## Decisions
 
 ### 1. Architecture

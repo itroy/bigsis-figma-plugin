@@ -6,6 +6,8 @@ export type Baseline = (typeof BASELINES)[number];
 /** The brand slots besides `primary`. */
 export const OTHER_SLOTS = ["complementary", "muted", "flipped", "zany"] as const;
 export type OtherSlot = (typeof OTHER_SLOTS)[number];
+export const BRAND_SLOTS = ["primary", ...OTHER_SLOTS] as const;
+export type BrandSlot = (typeof BRAND_SLOTS)[number];
 
 export type Settings = {
   /** The `primary` slot, as #RRGGBB. */

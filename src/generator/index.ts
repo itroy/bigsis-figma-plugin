@@ -3,17 +3,19 @@ import { generateGrid, type Fallback, type GridLayout } from "./grid";
 import { scaleCore } from "./scale";
 import { scopesFor, type Layer } from "./scopes";
 import { GRID_MODES, seed, type GridMode } from "./seed";
-import { OTHER_SLOTS, validateSettings, type OtherSlot, type Settings } from "./settings";
+import { OTHER_SLOTS, validateSettings, type BrandSlot, type Settings } from "./settings";
 import { textStyles, type TextStyle } from "./text-styles";
 import type { Token, TokenMap } from "./tokens";
 
 export { GRID_MODES, type GridMode } from "./seed";
 export {
   BASELINES,
+  BRAND_SLOTS,
   DEFAULT_SETTINGS,
   EARLIER_SLOT_DEFAULTS,
   OTHER_SLOTS,
   SettingError,
+  type BrandSlot,
   type OtherSlot,
   type Settings,
 } from "./settings";
@@ -30,7 +32,7 @@ export type TokenSet = {
   layouts: Record<GridMode, GridLayout>;
   fallbacks: Fallback[];
   /** The colour behind each brand slot, whether chosen or calculated. */
-  brandColours: Record<"primary" | OtherSlot, string>;
+  brandColours: Record<BrandSlot, string>;
 };
 
 /** Shadows, durations, easings and the display line height, a percentage. */

@@ -19,6 +19,7 @@ export const copy = {
   } satisfies Record<OtherSlot, string>,
   automaticColour: "TODO-TROY calculate from the brand colour again",
   baselineUnit: "Baseline unit",
+  gridColour: "Grid colour",
   fonts: { display: "Display font", body: "Body font", mono: "Mono font" },
   rounding: "Font sizes are rounded to the nearest whole pixel.",
   viewports: {

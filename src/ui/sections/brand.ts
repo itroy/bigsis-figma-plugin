@@ -1,36 +1,29 @@
-import { OTHER_SLOTS } from "../../generator";
+import { OTHER_SLOTS, type BrandSlot } from "../../generator";
 import { copy } from "../copy";
 import { el, setValue } from "../dom";
 import { errorFor } from "../field";
 import type { MakeSection } from "../section";
 import type { Session, SessionState } from "../session";
+import { brandRamp } from "../tokens";
 
-const PREFIX = "color.brand.primary.";
-
-/** The header: the panel's name on the brand colour, with its ramp underneath. */
+/** The header: the panel's name, with the ramp of the selected colour underneath. */
 export const header: MakeSection = () => {
   const title = el("h1", {}, copy.heading);
   const ramp = el("div", { class: "ramp", "aria-hidden": "true" });
   const node = el("header", { class: "header" }, title, ramp);
   return {
     node,
-    update({ output, settings }) {
+    update({ output, settings, look }) {
       if (!output || !settings) return;
-      const steps = [...output.primitives]
-        .filter(([path]) => path.startsWith(PREFIX))
-        .map(([path, token]) => ({ step: path.slice(PREFIX.length), hex: String(token.$value) }));
-      const hexAt = (wanted: string) => steps.find(({ step }) => step === wanted)?.hex ?? "";
-      // White text is readable on 600 in every ramp, because steps keep their lightness.
-      document.body.style.setProperty("--brand", hexAt("600"));
-      document.body.style.setProperty("--brand-mid", hexAt("400"));
+      const accent = brandRamp(output, "primary").find(({ step }) => step === "600");
+      document.body.style.setProperty("--brand", accent?.hex ?? "");
       node.style.setProperty("--display-font", JSON.stringify(settings.fonts.display));
       ramp.replaceChildren(
-        ...steps.map(({ step, hex }) => {
-          const chosen = hex === settings.brandColour.toUpperCase();
-          const tone = Number(step) >= 500 ? "dark" : "light";
-          const bar = el("span", { class: `step ${tone}${chosen ? " chosen" : ""}`, title: hex }, step);
-          bar.style.background = hex;
-          return bar;
+        ...brandRamp(output, look.scale).map(({ step, hex }) => {
+          const chosen = hex === output.brandColours[look.scale];
+          const swatch = el("span", { class: "step-swatch" });
+          swatch.style.background = hex;
+          return el("span", { class: chosen ? "step chosen" : "step", title: hex }, swatch, step);
         }),
       );
     },
@@ -42,6 +35,7 @@ export const header: MakeSection = () => {
  * that can also be calculated: a button that shows once it is set by hand.
  */
 function colourField(
+  slot: BrandSlot,
   setting: string,
   label: string,
   read: (state: SessionState) => string | undefined,
@@ -86,7 +80,8 @@ function colourField(
   const error = errorFor(setting, hex);
   const node = el(
     "div",
-    {},
+    // Using any part of the row selects its colour.
+    { onfocusin: () => session.state.look.scale !== slot && session.show({ scale: slot }) },
     el(
       "div",
       { class: "row" },
@@ -98,6 +93,7 @@ function colourField(
   return {
     node,
     update(state: SessionState) {
+      picker.classList.toggle("selected", state.look.scale === slot);
       if (reset) reset.hidden = !automatic.isByHand(state);
       error.update(state.error);
       const colour = read(state);
@@ -112,6 +108,7 @@ function colourField(
 export const brandColours: MakeSection = (session) => {
   const fields = [
     colourField(
+      "primary",
       "brandColour",
       copy.brandColour,
       ({ settings }) => settings?.brandColour,
@@ -120,6 +117,7 @@ export const brandColours: MakeSection = (session) => {
     ),
     ...OTHER_SLOTS.map((slot) =>
       colourField(
+        slot,
         `slotColours.${slot}`,
         copy.slotColours[slot],
         ({ settings, output }) => settings?.slotColours[slot] ?? output?.brandColours[slot],

@@ -13,7 +13,6 @@
   --warning-bg: var(--figma-color-bg-warning-tertiary, #fff1c2);
   --success: var(--figma-color-text-success, #009951);
   --brand: #862eab;
-  --brand-mid: #b470d5;
   --edge: 16px;
 }
 
@@ -149,8 +148,8 @@ body:not(.relinking) :is(.links, .links-footer),
 /* Header */
 
 .header {
-  background: var(--brand);
-  color: #fff;
+  background: var(--bg);
+  color: var(--text);
 }
 
 h1 {
@@ -161,41 +160,35 @@ h1 {
 
 .ramp {
   display: flex;
-  height: 32px;
+  gap: 4px;
+  padding: 0 var(--edge) 4px;
 }
 
 .step {
   flex: 1;
-  display: flex;
-  align-items: end;
-  justify-content: center;
-  padding-bottom: 4px;
-  font-size: 9px;
-  line-height: 12px;
+  min-width: 0;
+  color: var(--text-soft);
+  font-size: 10px;
+  line-height: 14px;
+  text-align: center;
   font-variant-numeric: tabular-nums;
 }
 
-.step.light {
-  color: rgb(0 0 0 / 0.75);
-}
-
-.step.dark {
-  color: #fff;
+.step-swatch {
+  display: block;
+  height: 28px;
+  margin-bottom: 6px;
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.08);
 }
 
 .step.chosen {
-  position: relative;
-  font-weight: 700;
+  color: var(--text);
+  font-weight: 600;
 }
 
-.step.chosen::before {
-  content: "";
-  position: absolute;
-  top: 6px;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: currentColor;
+.chosen .step-swatch {
+  box-shadow: inset 0 0 0 2px var(--text), inset 0 0 0 4px var(--bg);
 }
 
 /* Settings */
@@ -229,6 +222,7 @@ main > :last-child {
 }
 
 label,
+.label,
 legend {
   font-weight: 500;
 }
@@ -393,6 +387,10 @@ legend {
   border-radius: 6px;
 }
 
+.swatch-picker.selected {
+  box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--text);
+}
+
 .reset {
   flex: none;
   width: 32px;
@@ -452,6 +450,49 @@ legend {
   outline: 2px solid var(--accent);
 }
 
+/* Two columns, read downwards */
+.spacing {
+  columns: 2;
+  column-gap: 20px;
+  margin-top: 12px;
+  padding: 0;
+  list-style: none;
+  color: var(--text-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.spacing li {
+  display: grid;
+  grid-template-columns: 54px minmax(0, 1fr) 28px;
+  gap: 6px;
+  align-items: center;
+  height: 18px;
+  break-inside: avoid;
+}
+
+.spacing b {
+  color: var(--text);
+  font-weight: 400;
+  text-align: right;
+}
+
+.spacing-bar {
+  width: calc(var(--share) * 100%);
+  height: 6px;
+  border-radius: 1px;
+  background: var(--text-soft);
+}
+
+.spacing .unit,
+.spacing .unit b {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.unit .spacing-bar {
+  background: var(--text);
+}
+
 /* Type specimen */
 
 .specimen {
@@ -495,6 +536,40 @@ legend {
 
 /* Viewports */
 
+.grid-colours {
+  display: flex;
+  justify-content: space-between;
+}
+
+.grid-colour {
+  position: relative;
+  width: 32px;
+  height: 32px;
+}
+
+.grid-colour input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.grid-colour span {
+  display: block;
+  height: 100%;
+  border: 1px solid rgb(0 0 0 / 0.12);
+  border-radius: 6px;
+}
+
+.grid-colour input:checked + span {
+  box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--text);
+}
+
+.grid-colour input:focus-visible + span {
+  outline: 2px solid var(--accent);
+  outline-offset: 5px;
+}
+
 .grid {
   position: relative;
   height: 40px;
@@ -508,7 +583,7 @@ legend {
 .grid-column {
   position: absolute;
   inset-block: 0;
-  background: color-mix(in srgb, var(--brand-mid) 45%, transparent);
+  background: color-mix(in srgb, var(--grid-colour) 45%, transparent);
 }
 
 .figures {

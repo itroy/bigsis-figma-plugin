@@ -1,9 +1,13 @@
-import { generate, SettingError, type Settings, type TokenSet } from "../generator";
+import { generate, SettingError, type BrandSlot, type Settings, type TokenSet } from "../generator";
 import type { ToPanel, ToPlugin } from "../plugin/messages";
 import type { SyncResult } from "../sync/apply";
 import { needsApply, type FilePlan } from "../sync/file";
 
+/** Which brand slot the panel draws with. Never saved, and never part of a change. */
+export type Look = { scale: BrandSlot; grid: BrandSlot };
+
 export type SessionState = {
+  look: Look;
   /** As typed, so possibly invalid. Missing until the plugin answers. */
   settings?: Settings;
   /** From the last settings that were valid. */
@@ -27,6 +31,7 @@ export type Session = {
   state: SessionState;
   start: () => void;
   edit: (change: Partial<Settings>) => void;
+  show: (change: Partial<Look>) => void;
   apply: () => void;
   canApply: () => boolean;
   receive: (message: ToPanel) => void;
@@ -50,7 +55,7 @@ export const countChanges = (plan: FilePlan) => ({
 
 /** The panel's state, without any DOM. */
 export function createSession(post: (message: ToPlugin) => void, onChange: () => void): Session {
-  let state: SessionState = { busy: "loading" };
+  let state: SessionState = { look: { scale: "primary", grid: "primary" }, busy: "loading" };
   // Every edit takes a new ID at once, so an answer to an older one is ignored.
   let latest = 0;
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -63,14 +68,14 @@ export function createSession(post: (message: ToPlugin) => void, onChange: () =>
   function update(settings: Settings): void {
     clearTimeout(timer);
     const id = ++latest;
-    const { output, plan, families } = state;
+    const { look, output, plan, families } = state;
     try {
       const next = generate(settings);
-      set({ settings, output: next, plan, families, busy: "previewing" });
+      set({ look, settings, output: next, plan, families, busy: "previewing" });
       timer = setTimeout(() => post({ type: "preview", id, settings }), PREVIEW_DELAY);
     } catch (error) {
       if (!(error instanceof SettingError)) throw error;
-      set({ settings, output, plan, families, error });
+      set({ look, settings, output, plan, families, error });
     }
   }
 
@@ -84,6 +89,9 @@ export function createSession(post: (message: ToPlugin) => void, onChange: () =>
     start: () => post({ type: "ready" }),
     edit(change) {
       if (state.settings) update({ ...state.settings, ...change });
+    },
+    show(change) {
+      set({ ...state, look: { ...state.look, ...change } });
     },
     canApply,
     apply() {
